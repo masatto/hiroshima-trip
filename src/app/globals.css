@@ -1,26 +1,67 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ivory: #fbf7f0;
+  --color-cream: #f5eee2;
+  --color-beige: #ebe0cf;
+  --color-sand: #d9c8b0;
+  --color-ink: #3b2f2a;
+  --color-muted: #7a6a5f;
+  --color-wine: #9e2f36;
+  --color-wine-dark: #7d232a;
+  --color-wine-soft: #f6e4e2;
+  --color-sage: #6f7f63;
+  --color-amber-note: #f7ecd6;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--color-ivory);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+  font-family:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", "Noto Sans JP", "Noto Sans KR",
+    "Yu Gothic", "Malgun Gothic", system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 韓国語表示時はハングル用フォントを優先 */
+html[lang="ko"] body {
+  font-family:
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+html[lang="ja"] body {
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+.font-display {
+  font-family: var(--font-display-ja), var(--font-display-ko), "Hiragino Mincho ProN", serif;
+}
+html[lang="ko"] .font-display {
+  font-family: var(--font-display-ko), var(--font-display-ja), "AppleMyungjo", serif;
+}
+
+/* iOS のフォーム要素ズーム防止（16px 未満だと拡大される） */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

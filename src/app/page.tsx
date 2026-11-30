@@ -1,102 +1,80 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import FilterBar, { type StatusFilter } from "@/components/FilterBar";
+import SpotCard from "@/components/SpotCard";
+import SpotImage from "@/components/SpotImage";
+import { getSpot, SPOTS } from "@/data/spots";
+import type { GroupId } from "@/data/types";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useAnswers } from "@/lib/answers";
+
+export default function HomePage() {
+  const { t } = useI18n();
+  const { answers } = useAnswers();
+  const [group, setGroup] = useState<GroupId | "all">("all");
+  const [status, setStatus] = useState<StatusFilter>("all");
+
+  const list = useMemo(
+    () =>
+      SPOTS.filter((s) => group === "all" || s.group === group).filter((s) => {
+        const r = answers.ratings[s.id];
+        return status === "all" || (status === "answered" ? !!r : !r);
+      }),
+    [group, status, answers.ratings],
+  );
+
+  const allDone = SPOTS.every((s) => answers.ratings[s.id]);
+  const hero = getSpot("itsukushima")!;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="space-y-8 px-4 pt-5">
+      <section className="overflow-hidden rounded-[32px] bg-white shadow-[0_10px_40px_-20px_rgba(59,47,42,0.35)]">
+        <div className="relative">
+          <SpotImage spot={hero} priority />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+            <p className="text-[12px] tracking-widest opacity-90">{t.hero.eyebrow}</p>
+            <h1 className="font-display mt-1 text-[30px] leading-tight drop-shadow">{t.hero.title}</h1>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+        <div className="space-y-4 p-5">
+          <p className="text-[15px] leading-relaxed">{t.hero.lead}</p>
+          <ul className="flex flex-wrap gap-2">
+            {t.hero.facts.map((f) => (
+              <li key={f} className="rounded-full bg-cream px-3 py-1.5 text-[13px]">
+                {f}
+              </li>
+            ))}
+          </ul>
+          <p className="rounded-2xl bg-wine-soft/60 px-4 py-3 text-[13px] leading-relaxed text-ink">{t.hero.howto}</p>
+        </div>
+      </section>
+
+      {allDone && (
+        <Link
+          href="/result/"
+          className="block rounded-2xl bg-wine px-5 py-4 text-center text-[15px] font-bold text-white"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+          🎉 {t.progress.complete} →
+        </Link>
+      )}
+
+      <FilterBar group={group} status={status} onGroup={setGroup} onStatus={setStatus} count={list.length} />
+
+      <div className="space-y-6" data-testid="spot-list">
+        {list.map((s, i) => (
+          <SpotCard key={s.id} spot={s} priority={i < 2} />
+        ))}
+        {list.length === 0 && (
+          <p className="rounded-2xl bg-cream px-5 py-10 text-center text-[14px] text-muted">{t.filter.empty}</p>
+        )}
+      </div>
+
+      <footer className="space-y-2 pb-4 text-center text-[11px] leading-relaxed text-muted">
+        <p>{t.footer.note}</p>
+        <p>{t.footer.credit}</p>
       </footer>
     </div>
   );

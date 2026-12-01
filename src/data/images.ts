@@ -54,12 +54,6 @@ export const SPOT_IMAGES: Record<string, SpotImage> = {
     license: "CC BY 3.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Port_of_Hiroshima,_Ujina_01.jpg",
   },
-  "memories": {
-    src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Tram_Hiroshima_2024_11.jpg/960px-Tram_Hiroshima_2024_11.jpg",
-    credit: "Smiley.toerist",
-    license: "CC BY-SA 4.0",
-    sourceUrl: "https://commons.wikimedia.org/wiki/File:Tram_Hiroshima_2024_11.jpg",
-  },
   "itsukushima": {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Itsukushima-jinja_torii_at_sunset%2C_Miyajima%2C_Japan%2C_20240816_1812_4144.jpg/960px-Itsukushima-jinja_torii_at_sunset%2C_Miyajima%2C_Japan%2C_20240816_1812_4144.jpg",
     credit: "Jakub Hałun",

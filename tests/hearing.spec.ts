@@ -91,7 +91,7 @@ test("リロード後も回答が保持される", async ({ page }) => {
 test("カテゴリ・回答状態で絞り込める", async ({ page }) => {
   const cards = page.getByTestId("spot-card");
   const total = await cards.count();
-  expect(total).toBe(38);
+  expect(total).toBe(37);
 
   await page.locator('[data-group="miyajima"]').click();
   await expect(cards).toHaveCount(5);
@@ -111,7 +111,7 @@ test("カテゴリ・回答状態で絞り込める", async ({ page }) => {
   await expect(cards).toHaveCount(11);
 
   await page.getByTestId("group-filter").getByRole("button", { name: "전체" }).click();
-  await expect(cards).toHaveCount(37);
+  await expect(cards).toHaveCount(36);
 });
 
 test("回答結果が生成され、日本語テキストとしてコピーできる", async ({ page, context }) => {
@@ -131,7 +131,7 @@ test("回答結果が生成され、日本語テキストとしてコピーで�
   await expect(page.getByTestId("result-maybe")).toContainText("오노미치");
   await expect(page.getByTestId("result-food")).toContainText("우지나 굴 오두막");
   await expect(page.getByTestId("result-extra")).toContainText("뱃멀미가 조금 걱정돼");
-  await expect(page.getByTestId("unanswered-count")).toContainText("33");
+  await expect(page.getByTestId("unanswered-count")).toContainText("32");
 
   await page.getByTestId("copy-text").click();
   await expect(page.getByTestId("toast")).toBeVisible();
@@ -141,7 +141,7 @@ test("回答結果が生成され、日本語テキストとしてコピーで�
   expect(copied).toContain("## グルメ：絶対に食べたい（1件）\n- 宇品の牡蠣小屋");
   expect(copied).toContain("- 呉（");
   expect(copied).toContain("船酔いが少し心配");
-  expect(copied).toContain("## 未回答の候補（33件）");
+  expect(copied).toContain("## 未回答の候補（32件）");
 });
 
 test("JSONのエクスポートとインポート（ファイル・貼り付け）ができる", async ({ page }) => {
@@ -158,13 +158,13 @@ test("JSONのエクスポートとインポート（ファイル・貼り付け�
   await page.getByTestId("reset").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByTestId("confirm-reset").click();
-  await expect(page.getByTestId("unanswered-count")).toContainText("38");
+  await expect(page.getByTestId("unanswered-count")).toContainText("37");
 
   // ファイルからインポート
   await page.getByTestId("import-section").locator("summary").click();
   await page.getByTestId("import-file").setInputFiles(await download.path());
   await expect(page.getByTestId("result-must")).toContainText("사슴과 사진 찍기");
-  await expect(page.getByTestId("unanswered-count")).toContainText("36");
+  await expect(page.getByTestId("unanswered-count")).toContainText("35");
 
   // 不正なJSONはエラー表示
   await page.getByTestId("import-paste").fill("{ broken");
@@ -177,7 +177,7 @@ test("JSONのエクスポートとインポート（ファイル・貼り付け�
   );
   await page.getByTestId("import-paste-button").click();
   await expect(page.getByTestId("result-want")).toContainText("평화기념공원");
-  await expect(page.getByTestId("unanswered-count")).toContainText("37");
+  await expect(page.getByTestId("unanswered-count")).toContainText("36");
 
   await page.goto("/");
   await expect(card(page, "peace-park")).toHaveAttribute("data-rating", "want");

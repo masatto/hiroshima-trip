@@ -157,17 +157,11 @@ export const SPOT_IMAGES: Record<string, SpotImage> = {
     license: "CC0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Hiroshima_Station_minamoa_ticket_gate.jpg",
   },
-  "seto-view": {
+  "etajima-island": {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Okimicho_Okadaio%2C_Etajima%2C_Hiroshima_Prefecture_737-2311%2C_Japan_-_panoramio.jpg/960px-Okimicho_Okadaio%2C_Etajima%2C_Hiroshima_Prefecture_737-2311%2C_Japan_-_panoramio.jpg",
     credit: "田村淳",
     license: "CC BY 3.0",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Okimicho_Okadaio,_Etajima,_Hiroshima_Prefecture_737-2311,_Japan_-_panoramio.jpg",
-  },
-  "naval-academy": {
-    src: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Kyouikusankoukan001.JPG",
-    credit: "Fwng3431 (assumed)",
-    license: "Public domain",
-    sourceUrl: "https://commons.wikimedia.org/wiki/File:Kyouikusankoukan001.JPG",
   },
   "kure": {
     src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Alley-Karasukojima.JPG/960px-Alley-Karasukojima.JPG",

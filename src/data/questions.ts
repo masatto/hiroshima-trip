@@ -98,12 +98,6 @@ export const QUESTIONS: Question[] = [
     hint: { ja: "SNSで見たお店の名前やURLでもOK", ko: "SNS에서 본 가게 이름이나 링크도 좋아" },
   },
   {
-    id: "etajima",
-    type: "text",
-    title: { ja: "江田島に行きたい理由や、行きたい場所は？", ko: "에타지마에 가고 싶은 이유나 가 보고 싶은 곳이 있어?" },
-    hint: { ja: "特になければ空欄でOK", ko: "딱히 없으면 비워 둬도 돼" },
-  },
-  {
     id: "other",
     type: "text",
     title: { ja: "その他の希望", ko: "그 밖의 바람" },

@@ -83,7 +83,7 @@ Playwright は iPhone 13 / iPhone SE 相当の画面サイズ（Chromium）で�
 `https://<ユーザー名>.github.io/<リポジトリ名>/` のようなサブパスで公開する場合は、ビルド時に `NEXT_PUBLIC_BASE_PATH` を指定します。
 
 1. リポジトリの Settings → Pages → Source を「GitHub Actions」にする
-2. `.github/workflows/deploy.yml` を作成:
+2. `.github/workflows/deploy.yml`（このリポジトリに同梱済み）が使われます。内容:
 
 ```yaml
 name: Deploy to GitHub Pages

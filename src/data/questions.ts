@@ -17,7 +17,6 @@ export const QUESTIONS: Question[] = [
       { id: "night", label: { ja: "夜景・イルミネーション", ko: "야경·일루미네이션" } },
       { id: "nature", label: { ja: "海や自然", ko: "바다랑 자연" } },
       { id: "history", label: { ja: "歴史・平和学習", ko: "역사·평화 공부" } },
-      { id: "family", label: { ja: "彼の家族に会うこと", ko: "남자친구 가족 만나기" } },
       { id: "relax", label: { ja: "ふたりでのんびり", ko: "둘이서 여유롭게 보내기" } },
     ],
   },

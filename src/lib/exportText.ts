@@ -34,8 +34,6 @@ export function buildPlanText(answers: Answers): string {
   lines.push("- 人数：2名（カップル）");
   lines.push("- 交通手段：新幹線（往復の時間は未確定）");
   lines.push("- 宿泊：ホテル2泊（ホテルは未確定）");
-  lines.push("- 男性：広島出身／女性：韓国人で広島は初めて");
-  lines.push("- 12月28日の夕食は男性の家族と食事（お好み焼きを含む）");
   lines.push("- 年末のため休館・休業や混雑に注意（例：平和記念資料館は例年12/30・31休館）");
   lines.push("");
 

@@ -24,7 +24,7 @@ export default function Header() {
     <header className="sticky top-0 z-30 border-b border-beige/80 bg-ivory/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2.5">
         <Link href="/" className="min-w-0">
-          <span className="font-display block truncate text-[17px] leading-tight text-wine">{t.siteTitle}</span>
+          <span className="font-display block text-[15px] leading-tight text-wine min-[400px]:text-[17px]">{t.siteTitle}</span>
           <span className="block truncate text-[11px] tracking-wide text-muted">{t.siteSubtitle}</span>
         </Link>
         <div
@@ -39,7 +39,7 @@ export default function Header() {
               lang={l.id}
               aria-pressed={lang === l.id}
               onClick={() => setLang(l.id)}
-              className={`min-h-9 rounded-full px-3 font-medium transition-colors ${
+              className={`min-h-9 rounded-full px-2.5 font-medium min-[400px]:px-3 transition-colors ${
                 lang === l.id ? "bg-wine text-white shadow-sm" : "text-muted"
               }`}
             >

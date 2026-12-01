@@ -68,6 +68,7 @@ const ko: Dict = {
     maybe: "🤔 시간 되면 가고 싶은 곳",
     food: "🍽️ 먹고 싶은 음식",
     no: "➖ 관심 없음",
+    listSeparator: ", ",
     extra: "💬 그 밖의 희망 사항",
     unanswered: "미답변",
     unansweredSpots: "아직 안 고른 항목",

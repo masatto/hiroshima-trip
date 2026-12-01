@@ -24,7 +24,10 @@ function SpotList({ spots, emptyLabel }: { spots: Spot[]; emptyLabel: string }) 
         <li key={s.id} className="flex items-center gap-3">
           {s.image ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={assetPath(s.image.src)} alt="" className="size-11 shrink-0 rounded-xl object-cover" loading="lazy" />
+            <img src={assetPath(s.image.src)} alt="" className="size-11 shrink-0 rounded-xl bg-cream object-cover"
+              loading="lazy"
+              onError={(e) => (e.currentTarget.style.visibility = "hidden")}
+            />
           ) : (
             <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-cream text-xl">{s.emoji}</span>
           )}
@@ -190,7 +193,7 @@ export default function ResultPage() {
             {t.result.no} ({pick(SPOTS, "no").length})
           </summary>
           <p className="mt-3 text-[14px] leading-relaxed text-muted">
-            {pick(SPOTS, "no").map((s) => tx(s.name)).join("、")}
+            {pick(SPOTS, "no").map((s) => tx(s.name)).join(t.result.listSeparator)}
           </p>
         </details>
       )}

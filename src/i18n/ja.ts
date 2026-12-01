@@ -66,6 +66,7 @@ const ja = {
     maybe: "🤔 時間があれば行きたい場所",
     food: "🍽️ 食べたいグルメ",
     no: "➖ 興味なし",
+    listSeparator: "、",
     extra: "💬 その他の希望",
     unanswered: "未回答",
     unansweredSpots: "未回答の候補",

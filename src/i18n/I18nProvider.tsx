@@ -30,7 +30,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = DICTS[lang].siteTitle;
   }, [lang]);
 
   const setLang = useCallback((l: Lang) => {

@@ -219,3 +219,16 @@ test("横スクロールやレイアウト崩れがない", async ({ page }) => 
   // 写真は Wikimedia Commons の画像URLを参照している
   expect(externalImages.length).toBeGreaterThan(0);
 });
+
+test("写真が読み込めない場合は絵文字のプレースホルダーになる", async ({ page }) => {
+  await page.unroute(/^https:\/\/[a-z.]*wikimedia\.org\//);
+  await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (route) => route.abort());
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  const hero = page.locator("section").first();
+  await expect(hero.getByText("사진 준비 중")).toBeVisible();
+  const broken = await page.evaluate(() =>
+    Array.from(document.querySelectorAll("main img")).filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0).length,
+  );
+  expect(broken).toBe(0);
+});

@@ -1,11 +1,11 @@
 /*
- * HIROSHIMA — OUR STORY のオフライン対応。
+ * HIROSHIMA 2026 のオフライン対応。
  * - ページ: ネットワーク優先、つながらないときは最後に見た版
  * - Next.js の静的ファイル: 一度取得したらキャッシュから
  * - 写真（Wikimedia Commons）: 見たものだけキャッシュ（件数上限つき）
  * 個人データ（回答など）は端末の localStorage にあり、ここでは扱わない。
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const IMAGES = `images-${VERSION}`;

@@ -1,144 +1,205 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import type { MapView } from "@/data/places";
-import { getPlace } from "@/data/places";
-import { DAYS } from "@/data/trip";
-import Chapter from "@/components/story/Chapter";
-import DayNav, { type NavTarget } from "@/components/story/DayNav";
-import DetailSheet, { type SheetTarget } from "@/components/story/DetailSheet";
-import Epilogue from "@/components/story/Epilogue";
-import Guide from "@/components/story/Guide";
-import Hero from "@/components/story/Hero";
-import LangToggle from "@/components/story/LangToggle";
-import PreviewBadge from "@/components/story/PreviewBadge";
-import Prologue from "@/components/story/Prologue";
-import Stay from "@/components/story/Stay";
-import TripMap, { type MapFilter } from "@/components/story/TripMap";
-import { getPeriodNow, getTimeOfDay, getTripPhase, useNow } from "@/lib/time";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import AppHeader from "@/components/app/AppHeader";
+import Dock, { TABS, type Tab } from "@/components/app/Dock";
+import GuideView from "@/components/app/GuideView";
+import MapPanel from "@/components/app/MapPanel";
+import MapView from "@/components/app/MapView";
+import Sheet, { type SheetTarget } from "@/components/app/Sheet";
+import StayView from "@/components/app/StayView";
+import { viewsOf } from "@/components/app/stops";
+import TripView from "@/components/app/TripView";
+import { getPlace, type MapView as View } from "@/data/places";
+import { DAYS, dayStops } from "@/data/trip";
+import { useApp } from "@/i18n/app";
+import { getPeriodNow, getTripPhase, useNow } from "@/lib/time";
 
-const SPY: NavTarget[] = ["day-1", "day-2", "day-3", "map", "guide", "stay"];
+const tabFromHash = (): Tab | null => {
+  const h = window.location.hash.replace("#", "") as Tab;
+  return TABS.includes(h) ? h : null;
+};
 
-export default function StoryPage() {
+/** その日の地図で最初に見せるエリア（宮島がある日は宮島） */
+const defaultView = (day: number): View => (viewsOf(DAYS[day - 1]).has("miyajima") ? "miyajima" : "city");
+
+export default function Home() {
+  const { setLang } = useApp();
+  const reduce = useReducedMotion();
   const clock = useNow();
   const phase = clock ? getTripPhase(clock.now) : null;
-  const todayIndex = phase?.kind === "during" ? phase.dayIndex : null;
-  const nowPeriod = clock && todayIndex !== null ? getPeriodNow(clock.now) : null;
+  const todayDay = phase?.kind === "during" ? phase.dayIndex + 1 : null;
+  const nowPeriod = clock && todayDay ? getPeriodNow(clock.now) : null;
 
+  const [tab, setTab] = useState<Tab>("trip");
+  const [day, setDay] = useState(1);
+  const [dir, setDir] = useState(0);
+  const [view, setView] = useState<View>("city");
+  const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetTarget>(null);
-  const [mapView, setMapView] = useState<MapView>("city");
-  const [mapFilter, setMapFilter] = useState<MapFilter>(1);
-  const [active, setActive] = useState<string | null>(null);
-  const [navVisible, setNavVisible] = useState(false);
-  const [topDark, setTopDark] = useState(true);
+  const scrollMemo = useRef<Partial<Record<Tab, number>>>({});
+  // 切り替えアニメーション中の古い画面から呼ばれても、常に最新の日付を使う
+  const dayRef = useRef(day);
+  dayRef.current = day;
 
-  // 旅行中は「今日」の地図を最初から選んでおく
+  // 旅行中は今日を選んでおく
   useEffect(() => {
-    if (todayIndex === null) return;
-    setMapFilter((todayIndex + 1) as MapFilter);
-    if (todayIndex === 1) setMapView("miyajima");
-  }, [todayIndex]);
+    if (!todayDay) return;
+    setDay(todayDay);
+    setView(defaultView(todayDay));
+  }, [todayDay]);
 
-  // 時間帯で小さなアクセント色を変える
+  // #trip / #map / #guide / #stay（戻るボタンでタブを戻れる）
   useEffect(() => {
-    if (!clock) return;
-    document.documentElement.dataset.tod = getTimeOfDay(clock.now);
-  }, [clock]);
+    const sync = () => setTab(tabFromHash() ?? "trip");
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
 
-  // スクロール位置から、ナビの現在地・表示状態・右上ボタンの色を決める
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const vh = window.innerHeight;
-      const hero = document.getElementById("top");
-      setNavVisible(!!hero && hero.getBoundingClientRect().bottom < vh * 0.9);
-      let cur: string | null = null;
-      for (const id of SPY) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= vh * 0.45) cur = id;
+  const go = useCallback(
+    (next: Tab) => {
+      if (next === tab) {
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        return;
       }
-      const ep = document.getElementById("epilogue");
-      if (ep && ep.getBoundingClientRect().top <= vh * 0.45) cur = null;
-      setActive(cur);
-      const under = document.elementFromPoint(window.innerWidth / 2, 28)?.closest("[data-dark]");
-      setTopDark(under ? under.getAttribute("data-dark") === "true" : false);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+      scrollMemo.current[tab] = window.scrollY;
+      history.pushState(null, "", `#${next}`);
+      setTab(next);
+    },
+    [tab, reduce],
+  );
 
-  const jump = useCallback((id: string, opts?: { day?: number }) => {
-    if (id === "map" && opts?.day) {
-      setMapFilter(opts.day as MapFilter);
-      if (opts.day !== 2) setMapView("city");
-    }
-    const el = document.getElementById(id);
-    if (!el) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    // 移動先をスクリーンリーダーにも伝える
-    el.setAttribute("tabindex", "-1");
-    el.focus({ preventScroll: true });
-  }, []);
+  // タブを戻ったときは前回の位置へ
+  useEffect(() => {
+    const y = scrollMemo.current[tab] ?? 0;
+    requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" }));
+  }, [tab]);
+
+  const chooseDay = useCallback(
+    (n: number) => {
+      if (n < 1 || n > DAYS.length || n === day) return;
+      setDir(n > day ? 1 : -1);
+      setDay(n);
+      setSelected(null);
+      setView(defaultView(n));
+      if (tab === "trip") window.scrollTo({ top: 0, behavior: "auto" });
+    },
+    [day, tab],
+  );
+
+  /** 地図タブで地点を表示する（日程・詳細シートから） */
+  const showOnMap = useCallback(
+    (placeId?: string, preferDay?: number) => {
+      const day = dayRef.current;
+      if (placeId) {
+        const has = (n: number) => dayStops(DAYS[n - 1]).includes(placeId) || placeId === "hotel";
+        const target = has(day) ? day : preferDay && has(preferDay) ? preferDay : DAYS.findIndex((d) => dayStops(d).includes(placeId)) + 1 || day;
+        if (target !== day) {
+          setDir(target > day ? 1 : -1);
+          setDay(target);
+        }
+        const pl = getPlace(placeId);
+        if (pl) setView(pl.view);
+        setSelected(placeId);
+      } else {
+        setView((v) => (viewsOf(DAYS[day - 1]).has(v) ? v : defaultView(day)));
+      }
+      setSheet(null);
+      scrollMemo.current.map = 0;
+      go("map");
+    },
+    [go],
+  );
 
   const openPlace = (placeId: string) => {
     const pl = getPlace(placeId);
     setSheet(pl?.spotId ? { spotId: pl.spotId, placeId } : { placeId });
   };
 
+  // 日程・地図は左右スワイプで日付を切り替え
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent) => {
+      const el = e.target as HTMLElement;
+      touch.current = el.closest(".rail, [data-testid=trip-map]") ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const s = touch.current;
+      touch.current = null;
+      if (!s) return;
+      const dx = e.changedTouches[0].clientX - s.x;
+      const dy = e.changedTouches[0].clientY - s.y;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) chooseDay(day + (dx < 0 ? 1 : -1));
+    },
+  };
+
+  const d = DAYS[day - 1];
+  const fade = reduce
+    ? {}
+    : { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -4 }, transition: { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] as const } };
+  const slide = reduce
+    ? {}
+    : {
+        initial: { opacity: 0, x: dir * 28 },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: dir * -20 },
+        transition: { duration: 0.26, ease: [0.2, 0.8, 0.2, 1] as const },
+      };
+
   return (
-    <div className="story">
-      <a
-        href="#prologue"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-night"
-      >
-        Skip
-      </a>
-      {clock?.preview && <PreviewBadge now={clock.now} />}
-      <LangToggle dark={topDark} />
+    <div className="app">
+      <AppHeader phase={phase} preview={clock?.preview ? clock.now : null} onLang={setLang} />
 
-      <main>
-        <Hero phase={phase} msLeft={phase?.kind === "before" ? phase.msLeft : null} onJump={jump} />
-        <Prologue onJump={jump} todayIndex={todayIndex} />
-        {DAYS.map((d) => (
-          <Chapter
-            key={d.index}
-            day={d}
-            isToday={todayIndex === d.index}
-            nowPeriod={todayIndex === d.index ? nowPeriod : null}
-            onOpen={(spotId) => setSheet({ spotId })}
-            onMap={(day) => jump("map", { day })}
-          />
-        ))}
-        <TripMap
-          view={mapView}
-          filter={mapFilter}
-          onView={setMapView}
-          onFilter={setMapFilter}
-          onPlace={openPlace}
-        />
-        <Guide onOpen={(spotId) => setSheet({ spotId })} />
-        <Stay />
+      <main className="mx-auto max-w-5xl pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:px-6" {...swipe}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={tab} {...fade}>
+            {tab === "trip" && (
+              <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-8">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={day} {...slide}>
+                    <TripView day={d} nowPeriod={nowPeriod} isToday={todayDay === day} onOpen={setSheet} onMap={showOnMap} />
+                  </motion.div>
+                </AnimatePresence>
+                {/* デスクトップでは日程の横に地図を常に表示 */}
+                <aside className="hidden lg:block">
+                  <div className="sticky top-[4.5rem] pt-3">
+                    <MapPanel
+                      day={day}
+                      view={view}
+                      selected={selected}
+                      onSelect={setSelected}
+                      onOpen={openPlace}
+                      className="h-[calc(100dvh-7rem)] max-h-[720px] rounded-[22px]"
+                    />
+                  </div>
+                </aside>
+              </div>
+            )}
+            {tab === "map" && (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={day} {...slide} className="mx-auto max-w-3xl">
+                  <MapView day={d} view={view} selected={selected} onView={setView} onSelect={setSelected} onOpen={openPlace} />
+                </motion.div>
+              </AnimatePresence>
+            )}
+            {tab === "guide" && (
+              <div className="mx-auto max-w-xl">
+                <GuideView onOpen={setSheet} />
+              </div>
+            )}
+            {tab === "stay" && (
+              <div className="mx-auto max-w-xl">
+                <StayView />
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
-      <Epilogue phase={phase} />
 
-      <DayNav
-        active={active}
-        visible={navVisible}
-        todayTarget={todayIndex !== null ? `day-${todayIndex + 1}` : null}
-        onJump={(id) => jump(id)}
-      />
-      <DetailSheet target={sheet} onClose={() => setSheet(null)} />
+      <Dock tab={tab} day={day} todayDay={todayDay} onTab={go} onDay={chooseDay} />
+      <Sheet target={sheet} onClose={() => setSheet(null)} onShowOnMap={showOnMap} />
     </div>
   );
 }

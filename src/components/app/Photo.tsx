@@ -16,6 +16,8 @@ type Props = {
   decorative?: boolean;
   /** 右下に小さく撮影者を表示 */
   credit?: boolean;
+  /** クレジットを上に置く（下に文字を重ねる写真用） */
+  creditTop?: boolean;
 };
 
 /**
@@ -23,7 +25,7 @@ type Props = {
  * - Commons API が返した幅違いのサムネイルを srcset で使い分ける
  * - 読み込みに失敗したら、名前を置いた落ち着いた色面に切り替える
  */
-export default function Photo({ spotId, sizes = "100vw", className = "", priority, decorative, credit }: Props) {
+export default function Photo({ spotId, sizes = "100vw", className = "", priority, decorative, credit, creditTop }: Props) {
   const { tx } = useI18n();
   const img = SPOT_IMAGES[spotId];
   const spot = getSpot(spotId);
@@ -38,13 +40,13 @@ export default function Photo({ spotId, sizes = "100vw", className = "", priorit
   if (!img || failed) {
     return (
       <div
-        className={`flex items-end bg-[linear-gradient(160deg,#e9e0d3,#d8cab6)] p-4 ${className}`}
+        className={`flex items-end bg-[linear-gradient(150deg,#e7e3da,#d6d0c4)] p-3 ${className}`}
         role={decorative ? undefined : "img"}
         aria-label={decorative ? undefined : spot ? tx(spot.name) : undefined}
         data-photo-fallback
       >
         {!decorative && (
-          <span className="font-latin text-[13px] italic tracking-wide text-[#6b5d52]">{spot ? tx(spot.name) : ""}</span>
+          <span className="text-[12px] text-ink-2">{spot ? tx(spot.name) : ""}</span>
         )}
       </div>
     );
@@ -52,7 +54,7 @@ export default function Photo({ spotId, sizes = "100vw", className = "", priorit
 
   const srcSet = img.srcSet?.map((s) => `${assetPath(s.url)} ${s.w}w`).join(", ");
   return (
-    <div className={`relative overflow-hidden bg-[#d9cdbd] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#dcd7cd] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 静的書き出しのため通常の img を使用 */}
       <img
         ref={ref}
@@ -72,7 +74,7 @@ export default function Photo({ spotId, sizes = "100vw", className = "", priorit
           href={img.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="absolute bottom-1.5 right-2 max-w-[70%] truncate text-[9.5px] text-white/75 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]"
+          className={`absolute ${creditTop ? "top-2" : "bottom-1.5"} right-2.5 max-w-[70%] truncate text-[9.5px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]`}
         >
           © {img.credit} / {img.license}
         </a>

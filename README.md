@@ -1,84 +1,83 @@
-# HIROSHIMA — OUR STORY
+# HIROSHIMA 2026
 
-「僕の故郷を、君と。／내 고향을, 너와 함께.」
-2026年12月28日〜30日、ふたりで広島を旅する2泊3日のための、スクロールで読む旅のサイトです。
+2026年12月28日〜30日（2泊3日）の広島旅行のための、日程・地図・ガイド・宿をまとめたトラベルWebアプリです。
 以前の「行きたい場所のヒアリング」（回答データ含む）は `/hearing/` にそのまま残っています。
 
 - Next.js 15（App Router, 静的書き出し `output: "export"`）/ TypeScript / Tailwind CSS v4 / Motion
 - バックエンド・DB・ログインなし（GitHub Pages / Vercel にそのまま置ける）
-- 初期表示は韓国語、右上で日本語に切り替え（設定は localStorage に保存。切り替えてもスクロール位置を保つ）
-- iPhone Safari 優先。セーフエリア対応、横スクロールなし、スクロールの乗っ取りなし、`prefers-reduced-motion` 対応
-- 一度開けばオフラインでも予定とホテル情報が見られる（Service Worker、本番ビルドのみ）
+- 初期表示は韓国語、右上で日本語に切り替え（設定は localStorage に保存）
+- iPhone Safari 優先。片手で使える下部ドック、セーフエリア対応、横スクロールなし、`prefers-reduced-motion` 対応
+- 一度開けばオフラインでも閲覧可能（Service Worker、本番ビルドのみ）
 
 ## 画面
 
 | パス | 内容 |
 | --- | --- |
-| `/` | ストーリー：オープニング → PROLOGUE → CHAPTER 01〜03 → 地図 → ガイド → 宿・交通 → EPILOGUE |
+| `/` | アプリ本体。`#trip`（日程）/ `#map`（地図）/ `#guide`（ガイド）/ `#stay`（宿・交通） |
 | `/hearing/` | 候補一覧と4段階回答（以前のトップページ） |
-| `/hearing/questions/` | 追加ヒアリング |
-| `/hearing/result/` | 回答結果、テキストコピー、JSON 入出力 |
+| `/hearing/questions/` `/hearing/result/` | 追加ヒアリング・回答結果（テキストコピー、JSON 入出力） |
 | `/credits/` | 写真のクレジット一覧 |
-| `/questions/` `/result/` | 旧URL。`/hearing/…` へ移動します |
+| `/questions/` `/result/` | 旧URL。`/hearing/…` へ移動 |
 
-### ストーリーページの構成
+### アプリの構成
 
-- **オープニング**：全画面写真、タイトル、日程、カウントダウン。スクロールで写真とコピー（日韓）が入れ替わる（sticky＋自前のスクロール進捗）
-- **CHAPTER 01〜03**：日ごとに色が変わる（1日目＝紙、平和記念公園＝石の色・追悼の一文、2日目＝海→夜の濃紺、3日目＝余韻）。MORNING/NOON/AFTERNOON/EVENING/NIGHT のゆるい区切りで、分単位の時刻は書かない
-  - 各項目は **確定**（決まっていること）／**予定**（行くつもり）／**気分で**（その日次第）で区別
-- **地図**：オリジナルの SVG 概略図（市内／宮島切り替え、ALL・D1〜D3、ルートの描画アニメーション、フェリー区間、ホテル起点、地点タップで詳細、地点リスト）
-- **ガイド**：見る・味わう（料理ジャンル）・余裕があれば。横スワイプのギャラリー、タップで詳細シート（Google マップ・行き方・公式サイト）。ヒアリングで「꼭/가보고 싶어」にした場所に ♥
-- **宿・交通**：ホテル（予約ページの掲載情報）、新幹線（時刻は未定のまま）、市内の移動
-- **下のナビ**：01/02/03・地図・ガイド・宿へいつでも移動
+- **上部バー**：HIROSHIMA 2026・日程・カウントダウン（旅行中は DAY n）・言語切り替え
+- **下部ドック**（固定）：日付（28/29/30）とタブ（日程・地図・ガイド・宿・交通）。日付は「日程」と「地図」で共有され、どちらで切り替えても同じ日を表示。日程画面は左右スワイプでも日付を切り替え
+- **日程**：その日の写真と行き先 → ルート（地点番号つき）→ 午前/昼/午後/夕方/夜ごとの予定。各予定は **確定／予定／当日決定** で区別。項目をタップすると詳細シート
+- **地図**：オリジナルの SVG 概略図。選択中の日の地点に合わせて自動で表示範囲を調整し、ピンの番号は日程と共通。ピン → 吹き出し → 詳細シート。重なるピンは引き出し線つきで少しずらし、遠い地点（宮島口など）は画面端に寄せて表示
+- **ガイド**：観光／グルメ／余裕があれば。日程に入っている場所は「DAY n」の印だけを出し、説明は詳細シートに集約。ヒアリングで「興味なし」にした場所は表示しない
+- **宿・交通**：ホテル（予約ページの掲載情報）、新幹線（時刻未定）、市内の移動、ヒアリング・クレジットへのリンク
+- **詳細シート**：写真・説明・見どころ・所要時間・冬の注意・日程での位置（DAY n・時間帯・状態）・経路／Google マップ／地図で表示。つまみを下へドラッグ、背景タップ、Esc で閉じる
+- デスクトップ幅では、日程の右に地図を常に表示
 
-### 日付による表示の切り替え（日本時間）
+### 日付による表示（日本時間）
 
 | 時期 | 表示 |
 | --- | --- |
-| 旅行前 | カウントダウン（D-n、前日は「いよいよ明日」） |
-| 旅行中（12/28〜30） | 今日の章・今日の地図・ホテルへのショートカット、今の時間帯に NOW、ナビに印、地図は今日を選択 |
-| 旅行後 | 「おかえり。」と振り返り |
+| 旅行前 | 上部に D-n（前日は「明日出発」） |
+| 旅行中（12/28〜30） | 今日の日付を最初から選択、ドックに印、今の時間帯に「現在」 |
+| 旅行後 | 「旅行終了」 |
 
-時間帯（朝・昼・夕・夜）で、線や印のアクセント色が少し変わります。
-
-**確認用**：URL に `?now=2026-12-29T19:30` のように日本時間を付けると、その日時として表示されます（左上に PREVIEW 表示。× で解除）。
+**確認用**：URL に `?now=2026-12-29T19:30` のように日本時間を付けると、その日時として表示（上部に PREVIEW 表示）。
 
 ## ディレクトリ構成
 
 ```
 src/
   app/
-    page.tsx             ストーリー（トップ）
+    page.tsx             アプリ本体（タブ・選択中の日・詳細シートの状態）
     hearing/             ヒアリング（layout / page / questions / result）
     credits/             写真クレジット
     questions/ result/   旧URLのリダイレクト
   components/
-    story/               Hero, Prologue, Chapter, TripMap, Guide, DetailSheet, Stay, Epilogue, DayNav, LangToggle, Photo, Reveal …
+    app/                 AppHeader, Dock, TripView, MapView, MapPanel, GuideView, StayView, Sheet, Photo, Icons, stops.ts
     common/              ServiceWorker 登録, Redirect
     Header.tsx など       ヒアリング用の部品
   data/
-    trip.ts              ホテル情報・3日間のストーリー（確定/予定/気分で）・余裕があれば・ガイドの並び
+    trip.ts              ホテル情報・3日間の予定・余裕があれば・ガイドの並び・共通の参照関数
     places.ts            地図の地点（緯度経度）
-    spots.ts / images.ts 候補データと写真（srcset・クレジット）
-    questions.ts groups.ts types.ts
+    spots.ts / images.ts 観光・グルメの説明と写真（日程・地図・ガイド・詳細シートで共通）
   i18n/
-    story.ts             ストーリーの文言（日韓）
+    app.ts               アプリの文言（日韓）
     ja.ts / ko.ts        ヒアリングの文言
-    I18nProvider.tsx     言語切り替え
   lib/
     time.ts              日本時間・旅行の時期判定・?now=
-    answers.tsx exportText.ts clipboard.ts storage.ts assetPath.ts
-public/
-  sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png
+    answers.tsx …        ヒアリングの回答
 tests/
-  story.spec.ts          ストーリー（言語・日付モード・ナビ・地図・ガイド・宿・リンク・画像失敗・動きを減らす）
-  hearing.spec.ts        ヒアリング（回答・保存・結果・JSON入出力）
+  story.spec.ts          アプリ（言語・日付切り替え・当日モード・タブ・地図連動・ガイド・宿・リンク・画像失敗・動きを減らす）
+  hearing.spec.ts        ヒアリング
 ```
+
+### データの持ち方（重複させない）
+
+- 観光地・料理の説明・写真は `spots.ts` / `images.ts` にだけ書く。日程（`trip.ts`）は `spotId` で、地図の地点（`places.ts`）も `spotId` で参照する
+- 「何日目のどの時間帯に行くか」は `scheduleRefs(spotId)` で日程から求め、ガイドと詳細シートに表示する
+- 地図の番号は `stopNumbers(day)`（日程の地点の登場順）で決め、日程のルート・予定・地図で同じ番号を使う
 
 ### 予定を変えるには
 
-`src/data/trip.ts` の `DAYS` を編集します。項目は `status`（`fixed` / `plan` / `free`）、`title`・`note`（日韓）、写真や詳細に使う `spotId`、地図の `placeId` を持ちます。
-新幹線の時刻などが決まったら、該当項目に `time: { ja: "…", ko: "…" }` を足し、`src/i18n/story.ts` の `stay.undecided` 周りを書き換えてください。
+`src/data/trip.ts` の `DAYS` を編集します。項目は `status`（`fixed` 確定 / `plan` 予定 / `free` 当日決定）、`title`・`note`（日韓）、写真や詳細に使う `spotId`、地図の `placeId` を持ちます。
+新幹線の時刻などが決まったら、該当項目に `time: { ja: "…", ko: "…" }` を足し、`src/i18n/app.ts` の `stay.undecided` 周りを書き換えてください。
 
 ## 起動方法
 
@@ -105,8 +104,8 @@ npm run check        # 上記すべて
 
 Playwright のプロジェクト：
 
-- `iphone` / `iphone-se`（Chromium・スマホ画面）：ストーリーとヒアリングの全テスト
-- `webkit-iphone`（WebKit＝iOS Safari と同じエンジン）と `desktop`（1280px）：ストーリーのテスト
+- `iphone` / `iphone-se`（Chromium・スマホ画面）：アプリとヒアリングの全テスト
+- `webkit-iphone`（WebKit＝iOS Safari と同じエンジン）と `desktop`（1280px）：アプリのテスト
 
 外部の写真（Wikimedia）はテスト内で差し替えるので、オフラインでも安定して動きます。
 初回は `npx playwright install chromium webkit`（WebKit は Linux なら `npx playwright install-deps webkit` も）でブラウザを入れてください。

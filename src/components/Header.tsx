@@ -25,7 +25,7 @@ export default function Header() {
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2.5">
         <div className="min-w-0">
           <Link href="/" className="block truncate text-[11px] tracking-[0.18em] text-muted" data-testid="back-to-story">
-            ← HIROSHIMA — OUR STORY
+            ← HIROSHIMA 2026
           </Link>
           <Link href="/hearing/" className="font-display block text-[15px] leading-tight text-wine min-[400px]:text-[17px]">
             {t.siteTitle}

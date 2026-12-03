@@ -1,0 +1,186 @@
+"use client";
+
+import { useI18n } from "./I18nProvider";
+
+/**
+ * トラベルアプリ（トップページ）の文言。ja にキーを足したら ko にも足すこと（型でチェックされる）。
+ * 方針：事実だけを短く。韓国語は旅行ガイドの簡潔な表現（명사형・~요 を最小限）。
+ */
+const ja = {
+  title: "HIROSHIMA 2026",
+  dates: "12.28 月 — 12.30 水",
+  nights: "2泊3日",
+  lang: "言語",
+  tabs: { trip: "日程", map: "地図", guide: "ガイド", stay: "宿・交通" },
+  phase: {
+    before: "出発まで",
+    tomorrow: "明日出発",
+    during: (n: number) => `旅行${n}日目`,
+    after: "旅行終了",
+  },
+  day: (n: number) => `${n}日目`,
+  dayShort: (n: number) => `DAY ${n}`,
+  today: "今日",
+  now: "現在",
+  status: { fixed: "確定", plan: "予定", free: "当日決定" },
+  periods: { morning: "午前", noon: "昼", afternoon: "午後", evening: "夕方", night: "夜" },
+  trip: {
+    route: "ルート",
+    onMap: "地図で見る",
+    legend: "確定＝決まっている予定／予定＝行く予定／当日決定＝現地で決める",
+  },
+  map: {
+    city: "市内",
+    miyajima: "宮島",
+    hotel: "ホテル",
+    walk: "徒歩",
+    tram: "路面電車・JR",
+    ferry: "フェリー",
+    note: "概略図・概略ルート。実際の経路は Google マップで確認。",
+    toCity: "広島駅まで JR 約25〜30分",
+    fromHotel: (m: string) => `ホテルから${m}`,
+    noStops: "この日はこのエリアの予定なし",
+    other: (v: string) => `${v}を表示`,
+  },
+  guide: {
+    see: "観光",
+    eat: "グルメ",
+    extra: "余裕があれば",
+    eatNote: "店は決めず、料理のジャンルのみ掲載。",
+    hidden: (n: number) => `ヒアリングで「興味なし」の${n}件を非表示`,
+    yearEnd: "年末要確認",
+  },
+  sheet: {
+    close: "閉じる",
+    highlight: "見どころ",
+    duration: "所要時間",
+    access: "アクセス",
+    winter: "冬・年末",
+    needsCheck: "要確認",
+    route: "経路",
+    maps: "Google マップ",
+    official: "公式サイト",
+    showOnMap: "地図で表示",
+    schedule: "日程",
+  },
+  stay: {
+    hotel: "ホテル",
+    checkIn: "チェックイン",
+    checkOut: "チェックアウト",
+    address: "住所",
+    access: "アクセス",
+    booking: "予約ページ",
+    shinkansen: "新幹線",
+    shinkansenRoute: "新大阪 — 広島",
+    go: "往路",
+    back: "復路",
+    undecided: "時刻未定",
+    shinkansenNote: "のぞみで約1時間20〜30分。年末は指定席推奨。",
+    local: "市内の移動",
+    localItems: [
+      { title: "路面電車（広電）", body: "市内移動の基本。ホテル最寄りは「銀山町」電停。" },
+      { title: "JR 宮島口", body: "広島駅から山陽本線で約25〜30分。" },
+      { title: "宮島フェリー", body: "宮島口から約10分。JR・松大汽船の2社。宮島訪問税 100円。" },
+      { title: "タクシー", body: "短距離でも利用しやすい。歩く距離を減らしたいときに。" },
+    ],
+    more: "その他",
+    hearing: "ヒアリングの回答",
+    credits: "写真クレジット",
+    offline: "一度開くとオフラインでも閲覧可能。営業時間・休業日は変更される場合あり。",
+  },
+  preview: { label: "PREVIEW", exit: "プレビュー終了" },
+};
+
+export type AppDict = typeof ja;
+
+const ko: AppDict = {
+  title: "HIROSHIMA 2026",
+  dates: "12.28 월 — 12.30 수",
+  nights: "2박 3일",
+  lang: "언어",
+  tabs: { trip: "일정", map: "지도", guide: "가이드", stay: "숙소·교통" },
+  phase: {
+    before: "출발까지",
+    tomorrow: "내일 출발",
+    during: (n: number) => `여행 ${n}일째`,
+    after: "여행 종료",
+  },
+  day: (n: number) => `${n}일째`,
+  dayShort: (n: number) => `DAY ${n}`,
+  today: "오늘",
+  now: "현재",
+  status: { fixed: "확정", plan: "예정", free: "당일 결정" },
+  periods: { morning: "오전", noon: "점심", afternoon: "오후", evening: "저녁", night: "밤" },
+  trip: {
+    route: "루트",
+    onMap: "지도에서 보기",
+    legend: "확정 = 정해진 일정 / 예정 = 갈 예정 / 당일 결정 = 현지에서 결정",
+  },
+  map: {
+    city: "시내",
+    miyajima: "미야지마",
+    hotel: "호텔",
+    walk: "도보",
+    tram: "노면전차·JR",
+    ferry: "페리",
+    note: "대략적인 지도와 경로. 실제 경로는 구글 지도에서 확인.",
+    toCity: "히로시마역까지 JR 약 25~30분",
+    fromHotel: (m: string) => `호텔에서 ${m}`,
+    noStops: "이날은 이 지역 일정 없음",
+    other: (v: string) => `${v} 보기`,
+  },
+  guide: {
+    see: "관광",
+    eat: "음식",
+    extra: "여유가 있으면",
+    eatNote: "가게는 정하지 않고 음식 종류만 소개.",
+    hidden: (n: number) => `사전 조사에서 '관심 없음'으로 고른 ${n}곳은 숨김`,
+    yearEnd: "연말 확인 필요",
+  },
+  sheet: {
+    close: "닫기",
+    highlight: "볼거리",
+    duration: "소요 시간",
+    access: "가는 법",
+    winter: "겨울·연말",
+    needsCheck: "확인 필요",
+    route: "길찾기",
+    maps: "구글 지도",
+    official: "공식 사이트",
+    showOnMap: "지도에서 보기",
+    schedule: "일정",
+  },
+  stay: {
+    hotel: "호텔",
+    checkIn: "체크인",
+    checkOut: "체크아웃",
+    address: "주소",
+    access: "교통",
+    booking: "예약 페이지",
+    shinkansen: "신칸센",
+    shinkansenRoute: "신오사카 — 히로시마",
+    go: "가는 날",
+    back: "오는 날",
+    undecided: "시간 미정",
+    shinkansenNote: "노조미로 약 1시간 20~30분. 연말에는 지정석 권장.",
+    local: "시내 이동",
+    localItems: [
+      { title: "노면전차 (히로덴)", body: "시내 이동의 기본. 호텔에서 가까운 정류장은 '가나야마초'." },
+      { title: "JR 미야지마구치", body: "히로시마역에서 산요 본선으로 약 25~30분." },
+      { title: "미야지마 페리", body: "미야지마구치에서 약 10분. JR·마쓰다이 기선 2개 회사. 미야지마 방문세 100엔." },
+      { title: "택시", body: "가까운 거리도 이용하기 편리. 걷는 거리를 줄이고 싶을 때." },
+    ],
+    more: "기타",
+    hearing: "사전 조사 답변",
+    credits: "사진 크레딧",
+    offline: "한 번 열면 오프라인에서도 볼 수 있음. 영업시간·휴무일은 변경될 수 있음.",
+  },
+  preview: { label: "PREVIEW", exit: "미리보기 종료" },
+};
+
+export const APP = { ja, ko };
+
+export function useApp() {
+  const { lang, setLang, tx } = useI18n();
+  return { t: APP[lang], lang, setLang, tx };
+}

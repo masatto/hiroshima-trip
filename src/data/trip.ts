@@ -3,7 +3,7 @@ import type { L10n } from "./types";
 /**
  * 旅行の基本情報と3日間のストーリー。
  * - status: fixed（確定）/ plan（予定）/ free（その日の気分で）
- * - 時刻は確定しているものだけ書く（新幹線の時刻などは未定のまま）
+ * - 時刻は確定しているものだけ書く（新幹線は予約済みの時刻のみ。ほかの時刻は固定しない）
  */
 
 export type ItemStatus = "fixed" | "plan" | "free";
@@ -70,6 +70,35 @@ export const HOTEL = {
   mapQuery: "クインテッサホテル広島銀山町",
 };
 
+/**
+ * 新幹線（往復とも予約済み・確定）。予約番号などの個人情報は書かない。
+ * 日程の項目と「宿・交通」の両方でここを参照する。
+ */
+export const SHINKANSEN = {
+  go: {
+    date: "2026-12-28",
+    from: { ja: "新大阪", ko: "신오사카" },
+    to: { ja: "広島", ko: "히로시마" },
+    dep: "09:29",
+    arr: "10:55",
+  },
+  back: {
+    date: "2026-12-30",
+    from: { ja: "広島", ko: "히로시마" },
+    to: { ja: "新大阪", ko: "신오사카" },
+    dep: "18:29",
+    arr: "19:56",
+  },
+};
+export type Train = (typeof SHINKANSEN)["go"];
+/** "09:29 → 10:55" */
+export const trainTime = (tr: Train): L10n => ({ ja: `${tr.dep} → ${tr.arr}`, ko: `${tr.dep} → ${tr.arr}` });
+/** "新大阪発 → 広島着" */
+export const trainRoute = (tr: Train): L10n => ({
+  ja: `${tr.from.ja}発 → ${tr.to.ja}着`,
+  ko: `${tr.from.ko} 출발 → ${tr.to.ko} 도착`,
+});
+
 export const DAYS: TripDay[] = [
   {
     index: 0,
@@ -86,16 +115,10 @@ export const DAYS: TripDay[] = [
           {
             id: "d1-shinkansen",
             status: "fixed",
-            title: { ja: "新幹線で大阪から広島へ", ko: "신칸센으로 오사카에서 히로시마로" },
-            note: { ja: "時刻未定", ko: "시간 미정" },
+            title: { ja: "新幹線で広島へ", ko: "신칸센으로 히로시마로" },
+            time: trainTime(SHINKANSEN.go),
+            note: trainRoute(SHINKANSEN.go),
             placeId: "station",
-          },
-          {
-            id: "d1-luggage",
-            status: "plan",
-            title: { ja: "ホテルに荷物を預ける", ko: "호텔에 짐 맡기기" },
-            note: { ja: "チェックイン前の預かり可否は要確認", ko: "체크인 전 보관 가능 여부 확인 필요" },
-            placeId: "hotel",
           },
         ],
       },
@@ -106,8 +129,16 @@ export const DAYS: TripDay[] = [
             id: "d1-tsukemen",
             status: "plan",
             title: { ja: "広島つけ麺", ko: "히로시마 츠케멘" },
-            note: { ja: "辛さを選べる冷たいつけ麺。店は当日決定", ko: "맵기를 고르는 차가운 츠케멘. 가게는 당일 결정" },
+            note: { ja: "広島駅周辺で。店は未定", ko: "히로시마역 주변에서. 가게는 미정" },
             spotId: "tsukemen",
+            placeId: "station",
+          },
+          {
+            id: "d1-luggage",
+            status: "plan",
+            title: { ja: "ホテルに荷物を預ける", ko: "호텔에 짐 맡기기" },
+            note: { ja: "チェックイン前の預かり可否は要確認", ko: "체크인 전 보관 가능 여부 확인 필요" },
+            placeId: "hotel",
           },
         ],
       },
@@ -391,14 +422,15 @@ export const DAYS: TripDay[] = [
           {
             id: "d3-station",
             status: "plan",
-            title: { ja: "広島駅・ミナモア", ko: "히로시마역·미나모아" },
+            title: { ja: "広島駅へ移動", ko: "히로시마역으로 이동" },
+            note: { ja: "新幹線に間に合うよう夕方に", ko: "신칸센 시간에 맞춰 저녁에" },
             spotId: "hiroshima-station",
             placeId: "station",
           },
           {
             id: "d3-souvenir",
             status: "plan",
-            title: { ja: "お土産", ko: "기념품" },
+            title: { ja: "お土産（ミナモアなど）", ko: "기념품 (미나모아 등)" },
             note: { ja: "もみじ饅頭など", ko: "모미지만주 등" },
             spotId: "momiji-manju",
             placeId: "station",
@@ -406,8 +438,9 @@ export const DAYS: TripDay[] = [
           {
             id: "d3-shinkansen",
             status: "fixed",
-            title: { ja: "新幹線で大阪へ", ko: "신칸센으로 오사카로" },
-            note: { ja: "時刻未定", ko: "시간 미정" },
+            title: { ja: "新幹線で新大阪へ", ko: "신칸센으로 신오사카로" },
+            time: trainTime(SHINKANSEN.back),
+            note: trainRoute(SHINKANSEN.back),
             placeId: "station",
           },
         ],

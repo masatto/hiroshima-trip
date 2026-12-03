@@ -73,13 +73,32 @@ test("日付をタップして予定を切り替えられる", async ({ page }) 
   await expect(page.getByTestId("trip-day-3")).toContainText("히로시마성");
 });
 
-test("確定・予定・当日決定が区別され、新幹線は時刻未定", async ({ page }) => {
+test("確定・予定・当日決定が区別され、新幹線は予約済みの時刻", async ({ page }) => {
   await open(page);
   const shinkansen = page.locator('[data-item="d1-shinkansen"]');
   await expect(shinkansen.locator("[data-status]")).toHaveAttribute("data-status", "fixed");
-  await expect(shinkansen).toContainText("시간 미정");
+  await expect(shinkansen).toContainText("09:29 → 10:55");
+  await expect(shinkansen).toContainText("신오사카 출발 → 히로시마 도착");
+  await page.getByTestId("day-3").click();
+  const back = page.locator('[data-item="d3-shinkansen"]');
+  await expect(back.locator("[data-status]")).toHaveAttribute("data-status", "fixed");
+  await expect(back).toContainText("18:29 → 19:56");
   expect(await page.locator('[data-status="plan"]').count()).toBeGreaterThan(3);
   expect(await page.locator('[data-status="free"]').count()).toBeGreaterThan(0);
+});
+
+test("12/28 はつけ麺→荷物預け、12/30 は夕方に広島駅・お土産→新幹線の順", async ({ page }) => {
+  await open(page);
+  const order = async (day: number) =>
+    page.locator(`[data-testid="trip-day-${day}"] [data-item]`).evaluateAll((els) => els.map((e) => e.getAttribute("data-item")));
+  const d1 = await order(1);
+  expect(d1.indexOf("d1-shinkansen")).toBeLessThan(d1.indexOf("d1-tsukemen"));
+  expect(d1.indexOf("d1-tsukemen")).toBeLessThan(d1.indexOf("d1-luggage"));
+  await expect(page.locator('[data-item="d1-tsukemen"]')).toContainText("가게는 미정");
+  await page.getByTestId("day-3").click();
+  await expect(page.locator('[data-item="d3-shinkansen"]')).toBeVisible();
+  const d3 = await order(3);
+  expect(d3.slice(-3)).toEqual(["d3-station", "d3-souvenir", "d3-shinkansen"]);
 });
 
 test("旅行前はカウントダウン、前日は明日出発", async ({ page }) => {
@@ -201,7 +220,9 @@ test("宿・交通：ホテル情報と予約ページ、外部リンクは新�
   await expect(hotel).toContainText("15:00");
   await expect(hotel).toContainText("11:00");
   await expect(page.getByTestId("hotel-booking")).toHaveAttribute("href", "https://travel.rakuten.co.jp/HOTEL/196226/196226.html");
-  await expect(page.getByTestId("shinkansen-card")).toContainText("시간 미정");
+  await expect(page.getByTestId("shinkansen-go")).toContainText("09:29 → 10:55");
+  await expect(page.getByTestId("shinkansen-back")).toContainText("18:29 → 19:56");
+  await expect(page.getByTestId("shinkansen-card")).not.toContainText("미정");
   const bad = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')]
       .filter((a) => a.target !== "_blank" || !a.rel.includes("noopener"))

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { directionsUrl, HOTEL, mapsSearchUrl } from "@/data/trip";
+import { directionsUrl, HOTEL, mapsSearchUrl, SHINKANSEN, trainRoute, trainTime } from "@/data/trip";
 import { useApp } from "@/i18n/app";
 import { IconArrow, IconExternal, IconFerry, IconTaxi, IconTram } from "./Icons";
 
@@ -58,16 +58,28 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
           {t.stay.shinkansenRoute}
         </h2>
         <ul className="mt-3 overflow-hidden rounded-[18px] bg-surface">
-          {[
-            [t.stay.go, "12.28"],
-            [t.stay.back, "12.30"],
-          ].map(([label, date], i) => (
-            <li key={label} className={`flex items-center justify-between px-4 py-3.5 ${i ? "border-t border-hair" : ""}`}>
-              <span className="text-[13.5px]">
-                <span className="font-latin mr-2 font-semibold">{date}</span>
+          {(
+            [
+              [t.stay.go, SHINKANSEN.go],
+              [t.stay.back, SHINKANSEN.back],
+            ] as const
+          ).map(([label, tr], i) => (
+            <li
+              key={label}
+              className={`flex items-center justify-between gap-3 px-4 py-3.5 ${i ? "border-t border-hair" : ""}`}
+              data-testid={i ? "shinkansen-back" : "shinkansen-go"}
+            >
+              <span className="min-w-0 text-[13.5px]">
+                <span className="font-latin mr-2 font-semibold">{tr.date.slice(5).replace("-", ".")}</span>
                 <span className="text-ink-2">{label}</span>
+                <span className="mt-0.5 block text-[12px] text-ink-3">{tx(trainRoute(tr))}</span>
               </span>
-              <span className="text-[13px] font-semibold text-[#8a6316]">{t.stay.undecided}</span>
+              <span className="flex flex-none flex-col items-end">
+                <span className="font-latin text-[15px] font-semibold">{tx(trainTime(tr))}</span>
+                <span className="mt-1 inline-flex h-[18px] items-center rounded-full bg-ink-1 px-1.5 text-[10.5px] font-semibold text-white">
+                  {t.status.fixed}
+                </span>
+              </span>
             </li>
           ))}
         </ul>

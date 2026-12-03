@@ -74,8 +74,7 @@ const ja = {
     shinkansenRoute: "新大阪 — 広島",
     go: "往路",
     back: "復路",
-    undecided: "時刻未定",
-    shinkansenNote: "のぞみで約1時間20〜30分。年末は指定席推奨。",
+    shinkansenNote: "往復とも予約済み。",
     local: "市内の移動",
     localItems: [
       { title: "路面電車（広電）", body: "市内移動の基本。ホテル最寄りは「銀山町」電停。" },
@@ -266,8 +265,7 @@ const ko: AppDict = {
     shinkansenRoute: "신오사카 — 히로시마",
     go: "가는 날",
     back: "오는 날",
-    undecided: "시간 미정",
-    shinkansenNote: "노조미로 약 1시간 20~30분. 연말에는 지정석 권장.",
+    shinkansenNote: "왕복 모두 예약 완료.",
     local: "시내 이동",
     localItems: [
       { title: "노면전차 (히로덴)", body: "시내 이동의 기본. 호텔에서 가까운 정류장은 '가나야마초'." },

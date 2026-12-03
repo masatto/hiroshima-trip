@@ -2,32 +2,36 @@
 
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
+import type { StyleSpecification } from "maplibre-gl";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { GSI_TILE_URL, hasWebGL, STYLE_URL, tuneStyle } from "./basemap";
 
 /**
- * 地図本体（Leaflet ＋ 国土地理院「淡色地図」タイル）
- *
- * - タイル: https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png（ズーム5〜18、日本全国）
- *   国土地理院「地理院タイル一覧」：ウェブサイト上でリアルタイムに読み込んで利用する場合は
- *   出典の明示のみで申請不要。出典は「国土地理院」等と記載し、地理院タイル一覧ページへリンクする。
- * - APIキー・登録・費用なし。タイルは Service Worker で保存しない（オフラインでは簡易地図に切り替える）
- * - 線は「訪問順」を示す直線（実際の道順ではない）。道順は Google マップの経路検索で確認する
+ * 地図本体（Leaflet）。
+ * - 背景：OpenFreeMap のベクタータイルを MapLibre で描き、Leaflet のレイヤーとして重ねる（basemap.ts）。
+ *   WebGL が使えない・スタイルを読めないときは国土地理院の淡色地図（ラスター）
+ * - ピン：番号（日程と同じ）＋短い名前。名前同士・ピンと重なるときは、選択中→主要な地点→番号順に表示し、
+ *   入らないものは番号だけにする（拡大すると名前が出る）
+ * - 線：訪問順を示す直線（初期状態は非表示）。実際の道順ではない
  */
-
-export const TILE_URL = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
-export const TILE_SOURCE_URL = "https://maps.gsi.go.jp/development/ichiran.html";
 
 export type MapStop = {
   id: string;
   lat: number;
   lon: number;
-  /** ピンに出す文字（番号または H） */
+  /** ピンの文字（番号または H） */
   mark: string;
   hotel?: boolean;
+  /** ピンに添える短い名前 */
+  label: string;
+  /** 読み上げ用の名前 */
   name: string;
+  /** 主要な地点（名前を優先して表示） */
+  major?: boolean;
 };
 export type MapLeg = { from: [number, number]; to: [number, number]; ferry?: boolean };
 export type Padding = { top: number; right: number; bottom: number; left: number };
+export type Basemap = "vector" | "raster";
 
 export type LeafletMapHandle = {
   zoomIn: () => void;
@@ -39,6 +43,7 @@ export type LeafletMapHandle = {
 type Props = {
   stops: MapStop[];
   legs: MapLeg[];
+  showLegs: boolean;
   selected: string | null;
   onPin: (id: string) => void;
   onBackground: () => void;
@@ -47,26 +52,32 @@ type Props = {
   /** 変わったときに全体表示し直す（日付・エリアの切り替え） */
   fitKey: string;
   maxFitZoom: number;
-  /** 上下のバー・一覧で隠れる部分 */
+  /** 上下のバー・カードで隠れる部分 */
   padding: Padding;
+  lang: "ja" | "ko";
+  onBasemap?: (b: Basemap) => void;
   className?: string;
 };
 
-const PIN = 30; // ピン同士がこれより近いと少し離す（px）
+const PIN = 28; // ピン同士がこれより近いと少し離す（px）
+const R = 13; // ピンの半径（px）
 
 const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
-  { stops, legs, selected, onPin, onBackground, fitIds, fitKey, maxFitZoom, padding, className = "" },
+  { stops, legs, showLegs, selected, onPin, onBackground, fitIds, fitKey, maxFitZoom, padding, lang, onBasemap, className = "" },
   ref,
 ) {
   const box = useRef<HTMLDivElement>(null);
   const [L, setL] = useState<typeof Leaflet | null>(null);
   const map = useRef<Leaflet.Map | null>(null);
-  const layer = useRef<Leaflet.LayerGroup | null>(null);
-  const markers = useRef<Map<string, Leaflet.Marker>>(new Map());
+  const pins = useRef<Leaflet.LayerGroup | null>(null);
+  const lines = useRef<Leaflet.LayerGroup | null>(null);
   const here = useRef<Leaflet.LayerGroup | null>(null);
+  const markers = useRef<Map<string, { mk: Leaflet.Marker; w: number }>>(new Map());
+  const gl = useRef<{ getMaplibreMap: () => { setStyle: (s: StyleSpecification) => void } } | null>(null);
+  const baseStyle = useRef<StyleSpecification | null>(null);
   // 最新の値をイベントから参照する
-  const latest = useRef({ stops, fitIds, padding, maxFitZoom, onPin, onBackground });
-  latest.current = { stops, fitIds, padding, maxFitZoom, onPin, onBackground };
+  const latest = useRef({ stops, fitIds, padding, maxFitZoom, onPin, onBackground, selected, lang, onBasemap });
+  latest.current = { stops, fitIds, padding, maxFitZoom, onPin, onBackground, selected, lang, onBasemap };
 
   // Leaflet は window を使うので、ブラウザでだけ読み込む
   useEffect(() => {
@@ -82,36 +93,80 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
     const m = L.map(box.current, {
       zoomControl: false,
       attributionControl: false,
-      minZoom: 8,
+      minZoom: 9,
       maxZoom: 18,
       zoomSnap: 0.5,
     });
     // 最初の表示位置（すぐ後で全体表示に合わせる）
     const s0 = latest.current.stops[0];
     m.setView(s0 ? [s0.lat, s0.lon] : [34.3955, 132.4596], 15, { animate: false });
-    L.tileLayer(TILE_URL, { minZoom: 5, maxZoom: 18, maxNativeZoom: 18, crossOrigin: false }).addTo(m);
-    layer.current = L.layerGroup().addTo(m);
+    lines.current = L.layerGroup().addTo(m);
+    pins.current = L.layerGroup().addTo(m);
     here.current = L.layerGroup().addTo(m);
     m.on("click", () => latest.current.onBackground());
     m.on("zoomend", () => {
       box.current?.setAttribute("data-zoom", String(m.getZoom()));
-      declutter();
+      layout();
     });
     map.current = m;
+    let alive = true;
+    addBasemap(m, () => alive);
     // 地図の要素の大きさが決まってから全体表示
     requestAnimationFrame(() => {
       m.invalidateSize();
       fit(false);
+      layout();
     });
     const ro = new ResizeObserver(() => m.invalidateSize());
     ro.observe(box.current);
     return () => {
+      alive = false;
       ro.disconnect();
       m.remove();
       map.current = null;
+      gl.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [L]);
+
+  /** 背景地図：ベクター（OpenFreeMap）→ 使えなければ国土地理院のラスター */
+  async function addBasemap(m: Leaflet.Map, alive: () => boolean) {
+    if (!L) return;
+    if (hasWebGL()) {
+      try {
+        const [style, plugin] = await Promise.all([
+          fetch(STYLE_URL).then((r) => {
+            if (!r.ok) throw new Error(String(r.status));
+            return r.json() as Promise<StyleSpecification>;
+          }),
+          import("@maplibre/maplibre-gl-leaflet"),
+        ]);
+        if (!alive()) return;
+        baseStyle.current = style;
+        const layer = plugin.maplibreGL({
+          style: tuneStyle(style, latest.current.lang),
+          interactive: false,
+          attributionControl: false,
+        } as never);
+        layer.addTo(m);
+        gl.current = layer as unknown as typeof gl.current;
+        box.current?.setAttribute("data-basemap", "vector");
+        latest.current.onBasemap?.("vector");
+        return;
+      } catch {
+        /* 下のラスターに切り替える */
+      }
+    }
+    if (!alive()) return;
+    L.tileLayer(GSI_TILE_URL, { minZoom: 5, maxZoom: 18, maxNativeZoom: 18 }).addTo(m);
+    box.current?.setAttribute("data-basemap", "raster");
+    latest.current.onBasemap?.("raster");
+  }
+
+  // 言語を切り替えたら地名も切り替える
+  useEffect(() => {
+    if (gl.current && baseStyle.current) gl.current.getMaplibreMap().setStyle(tuneStyle(baseStyle.current, lang));
+  }, [lang]);
 
   const opts = () => {
     const p = latest.current.padding;
@@ -131,13 +186,19 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
     m.fitBounds(L.latLngBounds(pts), { ...opts(), maxZoom: latest.current.maxFitZoom, animate });
   }
 
-  /** 近すぎるピンを少しずらし、本来の位置には小さな点を残す */
-  function declutter() {
+  /**
+   * ピンの配置：近すぎるピンを少しずらし（本来の位置には小さな点）、名前は重ならないものだけ表示する。
+   * 名前は右→左の順に置ける場所を探し、選択中→主要な地点→番号順に優先する。
+   */
+  function layout() {
     const m = map.current;
     if (!m || !m.getSize().x) return;
-    const items = [...markers.current.entries()].map(([id, mk]) => {
+    const sel = latest.current.selected;
+    const W = m.getSize().x;
+    const info = new Map(latest.current.stops.map((s, i) => [s.id, { s, i }]));
+    const items = [...markers.current.entries()].map(([id, { mk, w }]) => {
       const p = m.latLngToContainerPoint(mk.getLatLng());
-      return { id, mk, x: p.x, y: p.y, dx: 0, dy: 0 };
+      return { id, mk, w, x: p.x, y: p.y, dx: 0, dy: 0 };
     });
     for (let iter = 0; iter < 30; iter++) {
       for (let i = 0; i < items.length; i++)
@@ -160,77 +221,122 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
           b.dy += (vy / d) * push;
         }
     }
-    for (const it of items) {
+    type Box = { l: number; r: number; t: number; b: number };
+    const hit = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+    const ownBox = new Map<string, Box>(items.map((it) => [it.id, { l: it.x + it.dx - R, r: it.x + it.dx + R, t: it.y + it.dy - R, b: it.y + it.dy + R }]));
+    const taken: Box[] = [...ownBox.values()];
+    const rank = (id: string) => {
+      const v = info.get(id);
+      return (id === sel ? -1000 : 0) + (v?.s.major ? -100 : 0) + (v?.i ?? 0);
+    };
+    const order = [...items].sort((a, b) => rank(a.id) - rank(b.id));
+    for (const it of order) {
       const el = it.mk.getElement();
-      const badge = el?.querySelector<HTMLElement>(".pin-badge");
-      if (!el || !badge) continue;
+      if (!el) continue;
+      const cx = it.x + it.dx;
+      const cy = it.y + it.dy;
+      const own = ownBox.get(it.id);
+      const others = taken.filter((t) => t !== own);
+      const right: Box = { l: cx - R, r: cx + R + it.w, t: cy - R, b: cy + R };
+      const left: Box = { l: cx - R - it.w, r: cx + R, t: cy - R, b: cy + R };
+      // 右端の操作ボタンの列と画面の端には名前を置かない
+      const fits = (bx: Box) => bx.l >= 4 && bx.r <= W - 60 && !others.some((o) => hit(bx, o));
+      let side: "right" | "left" | null = fits(right) ? "right" : fits(left) ? "left" : null;
+      if (!side && it.id === sel) side = "right"; // 選択中は必ず名前を出す
+      if (side) taken.push(side === "right" ? right : left);
+      el.classList.toggle("no-label", !side);
+      el.classList.toggle("label-left", side === "left");
       const moved = Math.hypot(it.dx, it.dy) > 2;
-      badge.style.transform = moved ? `translate(${it.dx.toFixed(1)}px, ${it.dy.toFixed(1)}px)` : "";
       el.classList.toggle("is-moved", moved);
+      const badge = el.querySelector<HTMLElement>(".pin-badge");
+      if (badge) badge.style.transform = moved ? `translate(${it.dx.toFixed(1)}px, ${it.dy.toFixed(1)}px)` : "";
     }
   }
 
-  // ピンと訪問順の線
+  // ピン
   useEffect(() => {
     const m = map.current;
-    const g = layer.current;
+    const g = pins.current;
     if (!L || !m || !g) return;
     g.clearLayers();
     markers.current.clear();
-    for (const lg of legs) {
-      L.polyline([lg.from, lg.to], {
-        color: lg.ferry ? "#2e6f7d" : "#c4412f",
-        weight: lg.ferry ? 3 : 3.5,
-        opacity: 0.9,
-        dashArray: lg.ferry ? "9 7" : "0.1 8",
-        lineCap: "round",
-        interactive: false,
-        className: `order-line ${lg.ferry ? "mode-ferry" : "mode-order"}`,
-      }).addTo(g);
-    }
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     for (const s of stops) {
       const on = s.id === selected;
-      const esc = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
       const icon = L.divIcon({
         className: `map-pin${s.hotel ? " is-hotel" : ""}${on ? " is-sel" : ""}`,
         html: `<span class="pin-dot"></span><span class="pin-badge" data-testid="pin-${s.id}" data-pin="${s.id}"><span class="pin-mark">${esc(
           s.mark,
-        )}</span>${on ? `<span class="pin-label">${esc(s.name)}</span>` : ""}</span>`,
-        iconSize: [36, 36],
-        iconAnchor: [18, 18],
+        )}</span><span class="pin-label">${esc(s.label)}</span></span>`,
+        iconSize: [R * 2, R * 2],
+        iconAnchor: [R, R],
       });
       const mk = L.marker([s.lat, s.lon], {
         icon,
         keyboard: true,
         title: s.name,
         alt: s.name,
-        zIndexOffset: on ? 1000 : s.hotel ? -100 : 0,
+        zIndexOffset: on ? 1000 : s.major ? 100 : 0,
         riseOnHover: true,
       }).addTo(g);
       mk.on("click", () => latest.current.onPin(s.id));
-      markers.current.set(s.id, mk);
+      const label = mk.getElement()?.querySelector<HTMLElement>(".pin-label");
+      markers.current.set(s.id, { mk, w: label ? label.offsetWidth : 0 });
     }
-    declutter();
-  }, [L, stops, legs, selected]);
+    box.current?.classList.toggle("has-sel", !!selected);
+    layout();
+  }, [L, stops, selected]);
+
+  // 訪問順の線（表示を切り替えたときだけ）
+  useEffect(() => {
+    const g = lines.current;
+    if (!L || !g) return;
+    g.clearLayers();
+    if (!showLegs) return;
+    for (const lg of legs) {
+      L.polyline([lg.from, lg.to], {
+        color: lg.ferry ? "#2e6f7d" : "#c4412f",
+        weight: 2,
+        opacity: lg.ferry ? 0.7 : 0.6,
+        dashArray: lg.ferry ? "7 6" : "2 6",
+        lineCap: "round",
+        interactive: false,
+        className: `order-line ${lg.ferry ? "mode-ferry" : "mode-order"}`,
+      }).addTo(g);
+    }
+  }, [L, legs, showLegs]);
 
   // 日付・エリアが変わったら全体表示
   useEffect(() => {
-    if (map.current) fit(false);
+    if (map.current) {
+      fit(false);
+      layout();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey, L]);
 
-  // 一覧で選んだ地点が隠れていたら見える位置へ
+  // 選んだ地点がカードやバーで隠れていたら見える位置へ
   useEffect(() => {
     const m = map.current;
     const s = stops.find((x) => x.id === selected);
     if (!m || !L || !s) return;
-    m.panInside(L.latLng(s.lat, s.lon), { ...opts(), padding: [24, 24] });
+    m.panInside(L.latLng(s.lat, s.lon), { ...opts(), padding: [32, 32] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, L]);
 
+  function zoomBy(d: number) {
+    const m = map.current;
+    if (!m || !L) return;
+    const s = latest.current.stops.find((x) => x.id === latest.current.selected);
+    const z = Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), m.getZoom() + d));
+    if (s) m.setZoomAround(L.latLng(s.lat, s.lon), z);
+    else m.setZoom(z);
+  }
+
   useImperativeHandle(ref, () => ({
-    zoomIn: () => map.current?.zoomIn(1),
-    zoomOut: () => map.current?.zoomOut(1),
+    // 選択中の地点があれば、その地点を動かさずに拡大・縮小する（ピンが画面から外れない）
+    zoomIn: () => zoomBy(1),
+    zoomOut: () => zoomBy(-1),
     fit: () => fit(true),
     showLocation: (lat, lon, acc) => {
       const m = map.current;

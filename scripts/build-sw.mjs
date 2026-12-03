@@ -22,7 +22,12 @@ for (const f of files.sort()) {
   if (f === "sw.js" || f.startsWith("404") || f === ".nojekyll") continue;
   if (f.endsWith("index.html")) precache.push(f.slice(0, -"index.html".length)); // "" や "hearing/"
   else if (f.endsWith(".txt")) precache.push(f);
-  else if (/^_next\/static\/.*\.(js|css)$/.test(f)) precache.push(f);
+  else if (/^_next\/static\/.*\.(js|css)$/.test(f)) {
+    // 背景地図（MapLibre、約1MB）はオフラインでは使わない（概略図に切り替える）ので事前に保存しない
+    const body = await readFile(join(out, f), "utf8");
+    if (body.length > 400_000 && body.includes("maplibregl")) continue;
+    precache.push(f);
+  }
   else if (/^[^/]+\.(png|svg|webmanifest)$/.test(f)) precache.push(f);
 }
 

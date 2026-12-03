@@ -7,8 +7,8 @@ import {
   type TripItem,
 } from "@/data/trip";
 import { useApp } from "@/i18n/app";
-import { IconArrow } from "./Icons";
-import MapPanel from "./MapPanel";
+import { getPlace } from "@/data/places";
+import { IconArrow, IconMap } from "./Icons";
 import Photo from "./Photo";
 import type { SheetTarget } from "./Sheet";
 import { stopNumbers, viewsOf } from "./stops";
@@ -261,34 +261,48 @@ function Item({
 }
 
 /** 日程ページの地図：位置関係をつかむための簡易プレビュー（操作は地図画面で） */
+/**
+ * 地図への導線（その日の地点を番号つきで並べる）。
+ * 背景地図のプレビューは読み込みが重く、この大きさでは地名も読めないため、地図タブへのコンパクトな入口にしている。
+ */
 function MapPreview({ day, onMap }: { day: TripDay; onMap: (placeId?: string) => void }) {
   const { t, tx } = useApp();
   const views = viewsOf(day);
-  const view = views.has("miyajima") ? "miyajima" : "city";
-  const n = day.index + 1;
-  const count = stopNumbers(day).size;
+  const numbers = stopNumbers(day);
+  const names = [...numbers.entries()].map(([id, k]) => {
+    const pl = getPlace(id);
+    return { k, name: pl ? tx(pl.short ?? pl.name) : id };
+  });
   return (
     <div className="mt-3 px-4 sm:px-0">
       <button
         type="button"
         onClick={() => onMap()}
-        className="press group relative block w-full overflow-hidden rounded-[20px] text-left"
+        className="press flex w-full items-center gap-3 rounded-[18px] border border-hair bg-surface px-3.5 py-3 text-left"
         aria-label={`${t.trip.onMap} · ${tx(day.title)}`}
         data-testid="open-map"
       >
-        <div className="pointer-events-none" aria-hidden>
-          <MapPanel day={n} view={view} selected={null} onSelect={() => {}} onOpen={() => {}} showNote={false} preview className="h-[150px]" />
-        </div>
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[linear-gradient(180deg,rgba(244,242,237,0),rgba(244,242,237,.95)_55%)] px-3.5 pb-2.5 pt-6">
-          <span className="text-[12px] text-ink-2">
-            {t.trip.stopsCount(count)}
-            {views.size > 1 && ` · ${t.map.city}・${t.map.miyajima}`}
+        <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-ink-1 text-white">
+          <IconMap className="h-[18px] w-[18px]" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline gap-2">
+            <span className="text-[14px] font-semibold">{t.trip.onMap}</span>
+            <span className="text-[11.5px] text-ink-2">
+              {t.trip.stopsCount(numbers.size)}
+              {views.size > 1 && ` · ${t.map.city}・${t.map.miyajima}`}
+            </span>
           </span>
-          <span className="flex items-center gap-1 rounded-full bg-ink-1 px-3 py-1.5 text-[12.5px] font-semibold text-white">
-            {t.trip.onMap}
-            <IconArrow className="h-3.5 w-3.5" />
+          <span className="mt-0.5 line-clamp-1 text-[12px] text-ink-2" data-testid="map-preview">
+            {names.map((x, i) => (
+              <span key={x.k}>
+                {i > 0 && <span className="mx-1 text-ink-3">›</span>}
+                <span className="font-latin font-semibold text-ink-1">{x.k}</span> {x.name}
+              </span>
+            ))}
           </span>
         </span>
+        <IconArrow className="h-4 w-4 flex-none text-ink-2" />
       </button>
     </div>
   );

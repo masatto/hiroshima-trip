@@ -15,6 +15,10 @@ export type Place = {
   lat: number;
   lon: number;
   name: L10n;
+  /** 地図のピンに添える短い名前（省略時は name） */
+  short?: L10n;
+  /** 主要な地点（地図で名前を優先して表示） */
+  major?: boolean;
   /** spots.ts の候補ID（写真・紹介文の表示に使う） */
   spotId?: string;
   /** Google マップ検索語 */
@@ -30,6 +34,8 @@ export const PLACES: Place[] = [
     lat: 34.391933,
     lon: 132.46698,
     name: { ja: "ホテル（銀山町）", ko: "호텔 (가나야마초)" },
+    short: { ja: "ホテル", ko: "호텔" },
+    major: true,
     mapQuery: "クインテッサホテル広島銀山町",
   },
   {
@@ -39,6 +45,8 @@ export const PLACES: Place[] = [
     lat: 34.3975,
     lon: 132.4755,
     name: { ja: "広島駅・ミナモア", ko: "히로시마역·미나모아" },
+    short: { ja: "広島駅", ko: "히로시마역" },
+    major: true,
     spotId: "hiroshima-station",
     mapQuery: "広島駅",
   },
@@ -49,6 +57,8 @@ export const PLACES: Place[] = [
     lat: 34.3955,
     lon: 132.4536,
     name: { ja: "原爆ドーム", ko: "원폭 돔" },
+    short: { ja: "原爆ドーム", ko: "원폭 돔" },
+    major: true,
     spotId: "atomic-bomb-dome",
     mapQuery: "原爆ドーム",
   },
@@ -59,6 +69,8 @@ export const PLACES: Place[] = [
     lat: 34.3927,
     lon: 132.4525,
     name: { ja: "平和記念公園", ko: "평화기념공원" },
+    short: { ja: "平和記念公園", ko: "평화기념공원" },
+    major: true,
     spotId: "peace-park",
     mapQuery: "平和記念公園 広島",
   },
@@ -69,6 +81,7 @@ export const PLACES: Place[] = [
     lat: 34.3916,
     lon: 132.4521,
     name: { ja: "平和記念資料館", ko: "평화기념자료관" },
+    short: { ja: "資料館", ko: "자료관" },
     spotId: "peace-museum",
     mapQuery: "広島平和記念資料館",
   },
@@ -79,6 +92,8 @@ export const PLACES: Place[] = [
     lat: 34.4027,
     lon: 132.4594,
     name: { ja: "広島城", ko: "히로시마성" },
+    short: { ja: "広島城", ko: "히로시마성" },
+    major: true,
     spotId: "hiroshima-castle",
     mapQuery: "広島城",
   },
@@ -89,6 +104,7 @@ export const PLACES: Place[] = [
     lat: 34.3936,
     lon: 132.4588,
     name: { ja: "本通・紙屋町", ko: "혼도리·가미야초" },
+    short: { ja: "本通", ko: "혼도리" },
     spotId: "hondori",
     mapQuery: "広島本通商店街",
   },
@@ -99,6 +115,7 @@ export const PLACES: Place[] = [
     lat: 34.3925,
     lon: 132.4652,
     name: { ja: "流川（居酒屋街）", ko: "나가레카와 (이자카야 거리)" },
+    short: { ja: "流川", ko: "나가레카와" },
     spotId: "izakaya",
     mapQuery: "広島 流川",
   },
@@ -109,6 +126,7 @@ export const PLACES: Place[] = [
     lat: 34.3895,
     lon: 132.4605,
     name: { ja: "ドリミネーション（平和大通り）", ko: "드리미네이션 (평화대로)" },
+    short: { ja: "ドリミネーション", ko: "드리미네이션" },
     spotId: "dreamination",
     mapQuery: "ひろしまドリミネーション 平和大通り",
   },
@@ -119,6 +137,7 @@ export const PLACES: Place[] = [
     lat: 34.4005,
     lon: 132.4676,
     name: { ja: "縮景園", ko: "슛케이엔" },
+    short: { ja: "縮景園", ko: "슛케이엔" },
     spotId: "shukkeien",
     mapQuery: "縮景園",
   },
@@ -131,6 +150,8 @@ export const PLACES: Place[] = [
     lat: 34.3118,
     lon: 132.3036,
     name: { ja: "宮島口（JR・フェリー乗り場）", ko: "미야지마구치 (JR·페리 선착장)" },
+    short: { ja: "宮島口", ko: "미야지마구치" },
+    major: true,
     mapQuery: "宮島口 フェリー乗り場",
   },
   {
@@ -140,6 +161,8 @@ export const PLACES: Place[] = [
     lat: 34.3024,
     lon: 132.3222,
     name: { ja: "宮島桟橋", ko: "미야지마 선착장" },
+    short: { ja: "宮島桟橋", ko: "미야지마 선착장" },
+    major: true,
     mapQuery: "宮島桟橋",
   },
   {
@@ -149,6 +172,7 @@ export const PLACES: Place[] = [
     lat: 34.2999,
     lon: 132.3214,
     name: { ja: "鹿のいる海辺", ko: "사슴이 있는 바닷가" },
+    short: { ja: "鹿の海辺", ko: "사슴 바닷가" },
     spotId: "deer",
     mapQuery: "宮島 御笠浜",
   },
@@ -159,6 +183,7 @@ export const PLACES: Place[] = [
     lat: 34.2992,
     lon: 132.3218,
     name: { ja: "表参道商店街", ko: "오모테산도 상점가" },
+    short: { ja: "表参道", ko: "오모테산도" },
     spotId: "omotesando",
     mapQuery: "宮島 表参道商店街",
   },
@@ -169,6 +194,7 @@ export const PLACES: Place[] = [
     lat: 34.2979,
     lon: 132.3226,
     name: { ja: "町家通り（カフェ）", ko: "마치야 거리 (카페)" },
+    short: { ja: "町家通り", ko: "마치야 거리" },
     spotId: "miyajima-cafe",
     mapQuery: "宮島 町家通り",
   },
@@ -179,6 +205,8 @@ export const PLACES: Place[] = [
     lat: 34.2961,
     lon: 132.3199,
     name: { ja: "厳島神社", ko: "이쓰쿠시마 신사" },
+    short: { ja: "厳島神社", ko: "이쓰쿠시마 신사" },
+    major: true,
     spotId: "itsukushima",
     mapQuery: "厳島神社",
   },
@@ -189,6 +217,8 @@ export const PLACES: Place[] = [
     lat: 34.2966,
     lon: 132.3183,
     name: { ja: "大鳥居", ko: "오토리이" },
+    short: { ja: "大鳥居", ko: "오토리이" },
+    major: true,
     spotId: "itsukushima",
     mapQuery: "厳島神社 大鳥居",
   },

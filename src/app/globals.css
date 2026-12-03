@@ -256,72 +256,105 @@ dialog.sheet::backdrop {
   inset: var(--hit, -6px 0);
 }
 
-/* ── 地図（Leaflet） ── */
+/* ── 地図（Leaflet ＋ MapLibre） ── */
 .map-screen .leaflet-container {
-  background: #eeece7;
+  background: #f3f0e9;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
 }
-/* 淡色地図を少しだけ落ち着いた色に（文字の読みやすさは保つ） */
-/* 地図は背景に下げ、ピンと訪問順を主役にする（文字は読める濃さを残す） */
-.map-screen .leaflet-tile-pane {
-  filter: grayscale(0.85) contrast(0.82) brightness(1.07);
-  opacity: 0.88;
+/* MapLibre の最小限のスタイル（maplibre-gl.css の代わり） */
+.maplibregl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.maplibregl-canary {
+  background-color: salmon;
 }
 .map-pin {
   background: none;
   border: 0;
 }
+/* ピン：番号の丸＋短い名前（白い札）。名前が入らないときは番号だけ */
 .map-pin .pin-badge {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   display: flex;
+  height: 26px;
   align-items: center;
-  justify-content: center;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.map-pin.label-left .pin-badge {
+  left: auto;
+  right: 0;
+  flex-direction: row-reverse;
 }
 .map-pin .pin-mark {
   display: flex;
   height: 26px;
   width: 26px;
+  flex: none;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: var(--color-ink-1);
   color: #fff;
   font: 600 12.5px/1 var(--font-latin), -apple-system, sans-serif;
-  box-shadow: 0 0 0 2.5px #fff, 0 4px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 0 0 2px #fff;
   transition: transform 0.2s, background-color 0.2s;
+}
+.map-pin .pin-label {
+  white-space: nowrap;
+  padding: 0 9px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-ink-1);
+}
+.map-pin.label-left .pin-label {
+  padding: 0 6px 0 9px;
+}
+.map-pin.no-label .pin-label {
+  display: none;
+}
+.map-pin.no-label .pin-badge {
+  background: transparent;
+  box-shadow: none;
+}
+.map-pin.no-label .pin-mark {
+  box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(0, 0, 0, 0.28);
 }
 .map-pin.is-hotel .pin-mark {
   background: var(--color-hotel);
 }
+/* 選択中：朱色・少し大きく・枠で囲む。ほかのピンは少し下げる */
+.map-pin.is-sel .pin-badge {
+  background: var(--color-vermilion);
+  box-shadow: 0 0 0 2px #fff, 0 6px 16px rgba(196, 65, 47, 0.45);
+  transform-origin: 13px 13px;
+  scale: 1.12;
+}
+.map-pin.label-left.is-sel .pin-badge {
+  transform-origin: calc(100% - 13px) 13px;
+}
 .map-pin.is-sel .pin-mark {
   background: var(--color-vermilion);
-  transform: scale(1.22);
 }
-.map-pin.is-hotel.is-sel .pin-mark {
-  background: var(--color-hotel);
+.map-pin.is-sel .pin-label {
+  color: #fff;
 }
-.map-pin .pin-label {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - 2px);
-  transform: translateX(-50%);
-  white-space: nowrap;
-  border-radius: 999px;
-  background: #fff;
-  padding: 3px 9px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-ink-1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+.has-sel .map-pin:not(.is-sel) {
+  opacity: 0.8;
 }
 /* ずらしたピンの本来の位置 */
 .map-pin .pin-dot {
   position: absolute;
-  left: 15px;
-  top: 15px;
+  left: 10px;
+  top: 10px;
   height: 6px;
   width: 6px;
   border-radius: 999px;

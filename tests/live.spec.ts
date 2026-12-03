@@ -22,6 +22,9 @@ async function setup(page: Page, at: string, opts: { weather?: "ok" | "fail"; la
   weatherCalls = 0;
   await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (r) => r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }));
   await page.route(/cyberjapandata\.gsi\.go\.jp/, (r) => r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }));
+  await page.route(/tiles\.openfreemap\.org/, (r) =>
+    r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: 8, sources: {}, layers: [] }) }),
+  );
   await page.route(/api\.open-meteo\.com/, (r) => {
     weatherCalls++;
     return opts.weather === "fail"

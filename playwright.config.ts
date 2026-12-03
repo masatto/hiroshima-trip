@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     { name: "iphone", use: { ...devices["iPhone 13"], browserName: "chromium" } },
     { name: "iphone-se", use: { ...devices["iPhone SE"], browserName: "chromium" } },
-    { name: "webkit-iphone", use: { ...devices["iPhone 13"] }, testMatch: /(story|live)\.spec\.ts/ },
+    { name: "webkit-iphone", use: { ...devices["iPhone 13"] }, testMatch: /(story|live|map)\.spec\.ts/ },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } }, testMatch: /story\.spec\.ts/ },
   ],
   webServer: {

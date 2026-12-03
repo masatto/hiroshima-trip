@@ -16,9 +16,12 @@ test.beforeEach(async ({ page }) => {
   );
   // 天気予報は実際の日付によって取得されるので、ここでは通信しない
   await page.route(/api\.open-meteo\.com/, (route) => route.abort());
-  // 地図タイル（国土地理院）は通信しない
+  // 地図（OpenFreeMap・国土地理院）は通信しない
   await page.route(/cyberjapandata\.gsi\.go\.jp/, (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: PIXEL }),
+  );
+  await page.route(/tiles\.openfreemap\.org/, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(EMPTY_STYLE) }),
   );
 });
 
@@ -36,6 +39,9 @@ async function noHorizontalScroll(page: Page) {
   const r = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(r[0]).toBeLessThanOrEqual(r[1]);
 }
+
+/** 背景地図のスタイル（テストでは背景色だけ） */
+const EMPTY_STYLE = { version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#eee" } }] };
 
 const dock = (page: Page) => page.getByTestId("dock");
 
@@ -143,125 +149,6 @@ test("タブはハッシュで切り替わり、戻るボタンで戻れる", as
   await expect(page.getByTestId("day-switcher").locator("..")).toHaveAttribute("aria-hidden", "true");
   await page.goto("/?now=2026-12-03T12:00#map");
   await expect(page.getByTestId("trip-map")).toBeVisible();
-});
-
-test("日程と地図が連動する（選択中の日・番号付きピン・詳細）", async ({ page }) => {
-  await open(page);
-  // 日程で2日目 → 簡易プレビューから地図へ。2日目・宮島
-  await page.getByTestId("day-2").click();
-  await expect(page.getByTestId("map-preview")).toBeVisible();
-  await page.getByTestId("open-map").click();
-  const map = page.getByTestId("trip-map");
-  await expect(map).toHaveAttribute("data-day", "2");
-  await expect(map).toHaveAttribute("data-view", "miyajima");
-  await expect(map.getByTestId("day-2")).toHaveAttribute("aria-selected", "true");
-  // 訪問順は直線（道路の経路ではない）と凡例で明示、フェリーは別の線
-  await expect(page.getByTestId("map-note")).toContainText("방문 순서(직선)");
-  await expect(map.locator(".order-line.mode-ferry")).toHaveCount(1);
-  expect(await map.locator(".order-line.mode-order").count()).toBeGreaterThan(0);
-  // ピンは番号付き
-  await expect(map.getByTestId("leaflet-map").getByTestId("pin-itsukushima")).toBeVisible();
-  await expect(map.getByTestId("leaflet-map").getByTestId("pin-itsukushima").locator(".pin-mark")).toHaveText(/^\d+$/);
-  // ピン → 詳細シート（一覧の選択も連動）
-  await map.getByTestId("leaflet-map").getByTestId("pin-itsukushima").click();
-  const sheet = page.getByTestId("detail-sheet");
-  await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole("heading", { level: 2 })).toContainText("이쓰쿠시마 신사");
-  await expect(sheet.getByTestId("sheet-schedule")).toContainText("DAY 2");
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
-  await expect(page.getByTestId("card-itsukushima")).toHaveAttribute("aria-pressed", "true");
-  // 一覧で選ぶ → ピンも選択状態、経路は前の地点から Google マップ
-  await page.getByTestId("card-deer").click();
-  await expect(map.locator(".map-pin.is-sel [data-pin]")).toHaveAttribute("data-pin", "deer");
-  await expect(page.getByTestId("card-itsukushima")).toHaveAttribute("aria-pressed", "false");
-  const route = page.getByTestId("card-route-deer");
-  await expect(route).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&/);
-  // 前の地点（宮島桟橋）から御笠浜（鹿）まで、徒歩
-  const href = new URL((await route.getAttribute("href"))!);
-  expect(href.searchParams.get("origin")).toBe("宮島桟橋");
-  expect(href.searchParams.get("destination")).toContain("御笠浜");
-  expect(href.searchParams.get("travelmode")).toBe("walking");
-  await expect(route).toHaveAttribute("target", "_blank");
-  // 市内に切り替え、上部の日付で日を変える
-  await page.getByTestId("map-view-city").click();
-  await expect(map).toHaveAttribute("data-view", "city");
-  await map.getByTestId("day-3").click();
-  await expect(map).toHaveAttribute("data-day", "3");
-  await expect(map.getByTestId("leaflet-map").getByTestId("pin-castle")).toBeVisible();
-  await expect(map.getByTestId("leaflet-map").getByTestId("pin-hotel")).toBeVisible();
-});
-
-test("地図：操作ボタン・出典表示・拡大縮小・全体表示・現在地", async ({ page, context }) => {
-  await open(page, "2026-12-03T12:00", "#map");
-  const map = page.getByTestId("trip-map");
-  await expect(map).toBeVisible();
-  for (const id of ["map-locate", "map-fit", "map-zoom-in", "map-zoom-out"]) {
-    const box = await page.getByTestId(id).boundingBox();
-    expect(box!.width, id).toBeGreaterThanOrEqual(44);
-    expect(box!.height, id).toBeGreaterThanOrEqual(44);
-  }
-  // 出典（国土地理院・地理院タイル一覧へのリンク）
-  await expect(page.getByTestId("map-attribution").getByRole("link")).toHaveAttribute("href", "https://maps.gsi.go.jp/development/ichiran.html");
-  // 拡大・縮小・全体表示が動く
-  const lmap = page.getByTestId("leaflet-map");
-  const zoom = async () => Number(await lmap.getAttribute("data-zoom"));
-  await expect.poll(zoom).toBeGreaterThan(10);
-  const before = await zoom();
-  await page.getByTestId("map-zoom-in").click();
-  await expect.poll(zoom).toBe(before + 1);
-  await page.getByTestId("map-zoom-out").click();
-  await expect.poll(zoom).toBe(before);
-  await page.getByTestId("map-zoom-out").click();
-  await expect.poll(zoom).toBe(before - 1);
-  await page.getByTestId("map-fit").click();
-  await expect.poll(zoom).toBe(before);
-  // 現在地（広島市内）→ 青い点で表示
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 34.3955, longitude: 132.4596 });
-  await page.getByTestId("map-locate").click();
-  await expect(map.locator(".here-dot")).toHaveCount(1);
-  await noHorizontalScroll(page);
-});
-
-test("地図：現在地が広島から遠いときは地図を動かさず案内だけ", async ({ page, context }) => {
-  await context.grantPermissions(["geolocation"]);
-  await context.setGeolocation({ latitude: 35.68, longitude: 139.76 });
-  await open(page, "2026-12-03T12:00", "#map");
-  await page.getByTestId("map-locate").click();
-  await expect(page.getByTestId("map-toast")).toContainText("히로시마");
-  await expect(page.locator(".here-dot")).toHaveCount(0);
-});
-
-test("地図：位置情報が許可されていないときは案内", async ({ page }) => {
-  await open(page, "2026-12-03T12:00", "#map");
-  await page.getByTestId("map-locate").click();
-  await expect(page.getByTestId("map-toast")).toBeVisible();
-  await expect(page.locator(".here-dot")).toHaveCount(0);
-});
-
-test("地図：オフラインでは簡易地図に切り替わる", async ({ page, context }) => {
-  await open(page, "2026-12-03T12:00", "#map");
-  await expect(page.getByTestId("leaflet-map")).toBeVisible();
-  await context.setOffline(true);
-  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
-  await expect(page.getByTestId("map-schematic")).toBeVisible();
-  await expect(page.getByTestId("map-attribution")).not.toContainText("국토지리원");
-  // 一覧はそのまま使える
-  await expect(page.getByTestId("map-stops")).toBeVisible();
-  await context.setOffline(false);
-});
-
-test("日程の項目 → 詳細シート → 地図で表示", async ({ page }) => {
-  await open(page);
-  await page.locator('[data-item="d1-dome"]').click();
-  const sheet = page.getByTestId("detail-sheet");
-  await expect(sheet.getByRole("heading", { level: 2 })).toHaveText("원폭 돔");
-  await sheet.getByTestId("sheet-show-on-map").click();
-  await expect(sheet).toBeHidden();
-  await expect(page).toHaveURL(/#map$/);
-  await expect(page.getByTestId("card-dome")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".map-pin.is-sel [data-pin]")).toHaveAttribute("data-pin", "dome");
 });
 
 test("Home：初回はHome、タイトル・日付・カウントダウン・3日間・確定済みの予定", async ({ page }) => {

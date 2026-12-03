@@ -75,3 +75,79 @@ export const IconClose = ({ className = "h-5 w-5" }: P) => (
     <path d="M6 6l12 12M18 6 6 18" />
   </svg>
 );
+export const IconTide = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15" />
+    <path d="M3 19c2 0 2-1.5 4.5-1.5S10 19 12 19s2-1.5 4.5-1.5S19 19 21 19" />
+    <path d="M7 4h10M8 6.5h8M9.5 6.5V12M14.5 6.5V12" />
+  </svg>
+);
+export const IconLocate = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+    <circle cx="12" cy="12" r="7" />
+  </svg>
+);
+export const IconSearch = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="11" cy="11" r="6" />
+    <path d="m20 20-4.5-4.5" />
+  </svg>
+);
+export const IconHome = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z" />
+    <path d="M10 20v-5h4v5" />
+  </svg>
+);
+export const IconClock = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="8" />
+    <path d="M12 8v4.5l3 2" />
+  </svg>
+);
+export const IconOffline = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M2.5 8.5a14 14 0 0 1 6-3.2M21.5 8.5a14 14 0 0 0-8.6-3.9M5.5 12a9.5 9.5 0 0 1 3.3-2M18.5 12a9.5 9.5 0 0 0-3-1.8M9 15.5a4.5 4.5 0 0 1 6 0" />
+    <path d="M3 3l18 18" />
+    <circle cx="12" cy="19" r=".6" />
+  </svg>
+);
+export const IconSunset = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M5.6 10.6l1.6 1.6M18.4 10.6l-1.6 1.6" />
+  </svg>
+);
+
+/** 天気（WMO コードの種類ごと） */
+export function IconSky({ sky, className = "h-6 w-6" }: { sky: import("@/lib/weather").Sky; className?: string }) {
+  const sun = (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+    </>
+  );
+  const cloud = <path d="M7.5 18.5h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 7.5 18.5Z" />;
+  return (
+    <svg {...base} className={className}>
+      {sky === "clear" && sun}
+      {sky === "partly" && (
+        <>
+          <path d="M8 3.5v1.5M3.5 8H5M4.8 4.8l1 1M11.2 4.8l-1 1" />
+          <path d="M5.6 10.4A3 3 0 0 1 10.6 6.6" />
+          {cloud}
+        </>
+      )}
+      {(sky === "cloudy" || sky === "fog") && cloud}
+      {sky === "fog" && <path d="M5 21h14" />}
+      {(sky === "drizzle" || sky === "rain" || sky === "thunder" || sky === "snow") && (
+        <path d="M7.5 15.5h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 7.5 15.5Z" />
+      )}
+      {sky === "drizzle" && <path d="M9 19v.5M13 19v.5M17 19v.5" />}
+      {sky === "rain" && <path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5" />}
+      {sky === "snow" && <path d="M9 19.5h.01M13 19.5h.01M17 19.5h.01M11 21.5h.01M15 21.5h.01" />}
+      {sky === "thunder" && <path d="m12.5 16.5-2 3h3l-2 3" />}
+    </svg>
+  );
+}

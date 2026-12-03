@@ -82,15 +82,35 @@ export function readNowOverride(): Date | null {
 export function useNow(intervalMs = 30_000) {
   const [state, setState] = useState<{ now: Date; preview: boolean } | null>(null);
   useEffect(() => {
+    // プレビュー時は指定時刻から実時間で進める（フェリーのカウントダウン確認用）
     const override = readNowOverride();
-    if (override) {
-      setState({ now: override, preview: true });
-      return;
-    }
-    const tick = () => setState({ now: new Date(), preview: false });
+    const t0 = Date.now();
+    const tick = () =>
+      setState(override ? { now: new Date(override.getTime() + Date.now() - t0), preview: true } : { now: new Date(), preview: false });
     tick();
     const id = window.setInterval(tick, intervalMs);
     return () => window.clearInterval(id);
   }, [intervalMs]);
   return state;
 }
+
+/** 日本時間の 0:00 からの経過分 */
+export const jstMinutes = (d: Date) => {
+  const { hour, minute } = toJst(d);
+  return hour * 60 + minute;
+};
+
+/** "HH:MM" → 分 */
+export const hmToMin = (hm: string) => {
+  const [h, m] = hm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** 分 → "HH:MM"（24時以降は 24:xx のまま） */
+export const minToHm = (min: number) => {
+  const m = Math.round(min);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+
+/** 2つの日本時間の日付の差（日） */
+export const daysBetween = (from: string, to: string) => dayNumber(to) - dayNumber(from);

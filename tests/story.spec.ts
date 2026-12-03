@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: PIXEL }),
   );
+  // 天気予報は実際の日付によって取得されるので、ここでは通信しない
+  await page.route(/api\.open-meteo\.com/, (route) => route.abort());
 });
 
 async function open(page: Page, now = "2026-12-03T12:00", hash = "") {
@@ -175,6 +177,8 @@ test("ガイド：カテゴリ切り替え、日程に入っている印、詳�
 
 test("ヒアリングで「興味なし」にした場所はガイドに出ない", async ({ page }) => {
   await open(page);
+  // 読み込み直後の保存（空の回答）が終わってから書き込む
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("hiroshima-trip:answers:v1"))).not.toBeNull();
   await page.evaluate(() =>
     localStorage.setItem(
       "hiroshima-trip:answers:v1",

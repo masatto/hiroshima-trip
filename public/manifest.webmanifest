@@ -1,23 +1,25 @@
 {
   "name": "HIROSHIMA 2026",
   "short_name": "HIROSHIMA",
-  "description": "広島旅行 2026.12.28–12.30",
+  "description": "広島旅行 2026.12.28–12.30｜日程・地図・潮位・フェリー",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f2ed",
+  "background_color": "#161514",
   "theme_color": "#f4f2ed",
   "lang": "ko",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
@@ -25,5 +27,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "./"
 }

@@ -19,6 +19,8 @@ export type TripItem = {
   spotId?: string;
   /** 地図の地点ID */
   placeId?: string;
+  /** 押したときに開く道具（フェリー時刻など） */
+  tool?: "ferry-to-island" | "ferry-to-mainland";
 };
 
 export type TripPeriod = {
@@ -36,6 +38,10 @@ export type TripDay = {
   title: L10n;
   /** 日の写真（spots の id） */
   cover: string;
+  /** 天気予報の地点 */
+  area: "city" | "miyajima";
+  /** 周辺検索の初期エリア（explore.ts） */
+  exploreArea: string;
   periods: TripPeriod[];
   route: RouteSegment[];
 };
@@ -71,6 +77,8 @@ export const DAYS: TripDay[] = [
     weekday: { ja: "月", ko: "월" },
     title: { ja: "広島市内・平和記念公園", ko: "히로시마 시내·평화기념공원" },
     cover: "atomic-bomb-dome",
+    area: "city",
+    exploreArea: "hotel",
     periods: [
       {
         id: "morning",
@@ -183,6 +191,8 @@ export const DAYS: TripDay[] = [
     weekday: { ja: "火", ko: "화" },
     title: { ja: "宮島", ko: "미야지마" },
     cover: "itsukushima",
+    area: "miyajima",
+    exploreArea: "miyajima",
     periods: [
       {
         id: "morning",
@@ -200,12 +210,13 @@ export const DAYS: TripDay[] = [
             title: { ja: "フェリーで宮島へ", ko: "페리로 미야지마로" },
             note: { ja: "約10分。デッキから大鳥居が見える", ko: "약 10분. 갑판에서 오토리이가 보임" },
             placeId: "miyajima-pier",
+            tool: "ferry-to-island",
           },
           {
             id: "d2-shrine",
             status: "plan",
             title: { ja: "厳島神社・大鳥居", ko: "이쓰쿠시마 신사·오토리이" },
-            note: { ja: "潮位で景色が変わる。潮見表は当日確認", ko: "물때에 따라 풍경이 달라짐. 조석표는 당일 확인" },
+            note: { ja: "潮位で景色が変わる", ko: "물때에 따라 풍경이 달라짐" },
             spotId: "itsukushima",
             placeId: "itsukushima",
           },
@@ -254,6 +265,7 @@ export const DAYS: TripDay[] = [
             status: "plan",
             title: { ja: "市内へ戻る", ko: "시내로 복귀" },
             placeId: "miyajima-pier",
+            tool: "ferry-to-mainland",
           },
         ],
       },
@@ -315,6 +327,8 @@ export const DAYS: TripDay[] = [
     weekday: { ja: "水", ko: "수" },
     title: { ja: "広島城・本通", ko: "히로시마성·혼도리" },
     cover: "hiroshima-castle",
+    area: "city",
+    exploreArea: "hondori",
     periods: [
       {
         id: "morning",

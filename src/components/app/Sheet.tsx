@@ -1,13 +1,11 @@
 "use client";
 
-import { motion, useDragControls, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
 import { getPlace, PLACES } from "@/data/places";
 import { getSpot } from "@/data/spots";
-import { directionsUrl, HOTEL, scheduleRefs } from "@/data/trip";
+import { directionsUrl, HOTEL, mapsSearchUrl, scheduleRefs } from "@/data/trip";
 import { useApp } from "@/i18n/app";
-import { mapsSearchUrl } from "@/data/trip";
-import { IconArrow, IconClose } from "./Icons";
+import BottomSheet from "./BottomSheet";
+import { IconArrow, IconTide } from "./Icons";
 import Photo from "./Photo";
 import { Action } from "./StayView";
 
@@ -17,38 +15,22 @@ export type SheetTarget = { spotId?: string; placeId?: string } | null;
  * 詳細のボトムシート（ネイティブ <dialog>：フォーカス管理・Esc・背面の不活性化はブラウザ任せ）。
  * 上部のつまみを下へドラッグしても閉じられる。
  */
+/** 宮島の潮位と関係のある場所（詳細から潮位ビューを開けるように） */
+const TIDE_SPOTS = new Set(["itsukushima"]);
+
+/** 詳細のボトムシート（スポット・地点） */
 export default function Sheet({
   target,
   onClose,
   onShowOnMap,
+  onTide,
 }: {
   target: SheetTarget;
   onClose: () => void;
   onShowOnMap: (placeId: string, day?: number) => void;
+  onTide: () => void;
 }) {
   const { t, tx } = useApp();
-  const ref = useRef<HTMLDialogElement>(null);
-  const drag = useDragControls();
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (target && !d.open) {
-      d.showModal();
-      d.querySelector<HTMLElement>("[data-scroll]")?.scrollTo({ top: 0 });
-    } else if (!target && d.open) d.close();
-  }, [target]);
-
-  useEffect(() => {
-    if (!target) return;
-    const prev = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = prev;
-    };
-  }, [target]);
-
   const place = target?.placeId ? getPlace(target.placeId) : target?.spotId ? PLACES.find((p) => p.spotId === target.spotId) : undefined;
   const spot = getSpot(target?.spotId ?? place?.spotId ?? "");
   const isHotel = place?.id === "hotel";
@@ -56,45 +38,7 @@ export default function Sheet({
   const refs = spot ? scheduleRefs(spot.id) : [];
 
   return (
-    <dialog
-      ref={ref}
-      className="sheet"
-      aria-labelledby="sheet-title"
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      data-testid="detail-sheet"
-    >
-      {target && (
-        <motion.div
-          drag={reduce ? false : "y"}
-          dragControls={drag}
-          dragListener={false}
-          dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0, bottom: 0.6 }}
-          onDragEnd={(_, info) => {
-            if (info.offset.y > 110 || info.velocity.y > 600) onClose();
-          }}
-          className="flex max-h-[90svh] flex-col"
-        >
-          <div
-            className="absolute inset-x-0 top-0 z-10 flex h-7 cursor-grab touch-none justify-center pt-2"
-            onPointerDown={(e) => drag.start(e)}
-            aria-hidden
-          >
-            <span className={`h-1 w-10 rounded-full ${spot ? "bg-white/80" : "bg-ink-1/20"}`} />
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t.sheet.close}
-            className="press absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur"
-          >
-            <IconClose className="h-4 w-4" />
-          </button>
-
-          <div data-scroll className="overflow-y-auto overscroll-contain pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+    <BottomSheet open={!!target} onClose={onClose} labelledBy="sheet-title" testId="detail-sheet" overPhoto={!!spot}>
             {spot ? (
               <Photo spotId={spot.id} sizes="(min-width: 640px) 560px, 100vw" credit className="aspect-[3/2] w-full" />
             ) : (
@@ -151,6 +95,17 @@ export default function Sheet({
                   {isHotel && <Action href={HOTEL.bookingUrl}>{t.stay.booking}</Action>}
                 </div>
               )}
+              {spot && TIDE_SPOTS.has(spot.id) && (
+                <button
+                  type="button"
+                  onClick={onTide}
+                  className="press mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-hair bg-surface text-[13px] font-semibold"
+                  data-testid="sheet-tide"
+                >
+                  <IconTide className="h-4 w-4 text-sea-2" />
+                  {t.tide.open} · 12.29
+                </button>
+              )}
               {place && (
                 <button
                   type="button"
@@ -163,10 +118,7 @@ export default function Sheet({
                 </button>
               )}
             </div>
-          </div>
-        </motion.div>
-      )}
-    </dialog>
+    </BottomSheet>
   );
 }
 

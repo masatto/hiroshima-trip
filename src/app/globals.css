@@ -178,3 +178,69 @@ dialog.sheet::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── 潮位ビュー ── */
+@media (prefers-reduced-motion: no-preference) {
+  .tide-wave {
+    animation: tide-wave 3.6s linear infinite;
+  }
+}
+@keyframes tide-wave {
+  to {
+    transform: translateX(-60px);
+  }
+}
+.tide-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+.tide-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-hair);
+}
+.tide-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-hair);
+}
+.tide-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -12px;
+  height: 28px;
+  width: 28px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid rgba(22, 21, 20, 0.12);
+  box-shadow: 0 2px 8px rgba(22, 21, 20, 0.18);
+}
+.tide-range::-moz-range-thumb {
+  height: 28px;
+  width: 28px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid rgba(22, 21, 20, 0.12);
+  box-shadow: 0 2px 8px rgba(22, 21, 20, 0.18);
+}
+.tide-range:focus-visible {
+  outline: none;
+}
+.tide-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-sea-2);
+  outline-offset: 2px;
+}
+
+/* ── 旅行当日 ── */
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot {
+    animation: live-dot 1.8s ease-in-out infinite;
+  }
+}
+@keyframes live-dot {
+  50% {
+    opacity: 0.35;
+  }
+}

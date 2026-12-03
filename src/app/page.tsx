@@ -8,13 +8,19 @@ import GuideView from "@/components/app/GuideView";
 import MapPanel from "@/components/app/MapPanel";
 import MapView from "@/components/app/MapView";
 import Sheet, { type SheetTarget } from "@/components/app/Sheet";
+import StatusBar from "@/components/app/StatusBar";
 import StayView from "@/components/app/StayView";
 import { viewsOf } from "@/components/app/stops";
+import { type Tool } from "@/components/app/TodayBlocks";
+import ToolSheet from "@/components/app/ToolSheet";
 import TripView from "@/components/app/TripView";
+import { FERRY_DATE } from "@/data/ferry";
+import { TIDE_DATE } from "@/data/tide";
 import { getPlace, type MapView as View } from "@/data/places";
 import { DAYS, dayStops } from "@/data/trip";
 import { useApp } from "@/i18n/app";
-import { getPeriodNow, getTripPhase, useNow } from "@/lib/time";
+import { getPeriodNow, getTripPhase, jstMinutes, toJst, useNow } from "@/lib/time";
+import { dayWeather, useForecast, weatherWanted } from "@/lib/weather";
 
 const tabFromHash = (): Tab | null => {
   const h = window.location.hash.replace("#", "") as Tab;
@@ -31,6 +37,11 @@ export default function Home() {
   const phase = clock ? getTripPhase(clock.now) : null;
   const todayDay = phase?.kind === "during" ? phase.dayIndex + 1 : null;
   const nowPeriod = clock && todayDay ? getPeriodNow(clock.now) : null;
+  const today = clock ? toJst(clock.now).date : null;
+  const nowMin = clock ? jstMinutes(clock.now) : null;
+  // 天気は実時間で判断（予報は実際の今日から16日分しか取れない）
+  const realNow = clock ? new Date() : null;
+  const { state: weatherState } = useForecast(!!realNow && weatherWanted(realNow));
 
   const [tab, setTab] = useState<Tab>("trip");
   const [day, setDay] = useState(1);
@@ -38,10 +49,17 @@ export default function Home() {
   const [view, setView] = useState<View>("city");
   const [selected, setSelected] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetTarget>(null);
+  const [tool, setTool] = useState<Tool>(null);
   const scrollMemo = useRef<Partial<Record<Tab, number>>>({});
   // 切り替えアニメーション中の古い画面から呼ばれても、常に最新の日付を使う
   const dayRef = useRef(day);
   dayRef.current = day;
+
+  // 旅行当日はブラウザのバーの色も暗く
+  useEffect(() => {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute("content", todayDay ? "#14110f" : "#f4f2ed");
+  }, [todayDay]);
 
   // 旅行中は今日を選んでおく
   useEffect(() => {
@@ -113,6 +131,11 @@ export default function Home() {
     [go],
   );
 
+  const openTool = useCallback((next: Tool) => {
+    setSheet(null);
+    setTool(next);
+  }, []);
+
   const openPlace = (placeId: string) => {
     const pl = getPlace(placeId);
     setSheet(pl?.spotId ? { spotId: pl.spotId, placeId } : { placeId });
@@ -151,6 +174,7 @@ export default function Home() {
   return (
     <div className="app">
       <AppHeader phase={phase} preview={clock?.preview ? clock.now : null} onLang={setLang} />
+      <StatusBar />
 
       <main className="mx-auto max-w-5xl pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:px-6" {...swipe}>
         <AnimatePresence mode="wait" initial={false}>
@@ -159,7 +183,16 @@ export default function Home() {
               <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-8">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={day} {...slide}>
-                    <TripView day={d} nowPeriod={nowPeriod} isToday={todayDay === day} onOpen={setSheet} onMap={showOnMap} />
+                    <TripView
+                      day={d}
+                      nowPeriod={nowPeriod}
+                      isToday={todayDay === day}
+                      onOpen={setSheet}
+                      onMap={showOnMap}
+                      onTool={openTool}
+                      weather={dayWeather(weatherState, d.area, d.date, realNow, todayDay === day)}
+                      nowMin={today === d.date ? nowMin : null}
+                    />
                   </motion.div>
                 </AnimatePresence>
                 {/* デスクトップでは日程の横に地図を常に表示 */}
@@ -191,7 +224,7 @@ export default function Home() {
             )}
             {tab === "stay" && (
               <div className="mx-auto max-w-xl">
-                <StayView />
+                <StayView onFerry={() => openTool({ kind: "ferry" })} />
               </div>
             )}
           </motion.div>
@@ -199,7 +232,14 @@ export default function Home() {
       </main>
 
       <Dock tab={tab} day={day} todayDay={todayDay} onTab={go} onDay={chooseDay} />
-      <Sheet target={sheet} onClose={() => setSheet(null)} onShowOnMap={showOnMap} />
+      <Sheet target={sheet} onClose={() => setSheet(null)} onShowOnMap={showOnMap} onTide={() => openTool({ kind: "tide" })} />
+      <ToolSheet
+        tool={tool}
+        onClose={() => setTool(null)}
+        tideMinute={today === TIDE_DATE ? nowMin : null}
+        ferryMinute={today === FERRY_DATE ? nowMin : null}
+        exploreArea={d.exploreArea}
+      />
     </div>
   );
 }

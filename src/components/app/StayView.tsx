@@ -5,7 +5,7 @@ import { directionsUrl, HOTEL, mapsSearchUrl } from "@/data/trip";
 import { useApp } from "@/i18n/app";
 import { IconArrow, IconExternal, IconFerry, IconTaxi, IconTram } from "./Icons";
 
-export default function StayView() {
+export default function StayView({ onFerry }: { onFerry: () => void }) {
   const { t, tx } = useApp();
   const localIcons = [IconTram, IconTram, IconFerry, IconTaxi];
 
@@ -85,10 +85,20 @@ export default function StayView() {
                 <span className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full bg-surface text-ink-2">
                   <Icon className="h-4 w-4" />
                 </span>
-                <span>
+                <span className="min-w-0 flex-1">
                   <span className="block text-[14.5px] font-semibold">{it.title}</span>
                   <span className="mt-0.5 block text-[12.5px] leading-relaxed text-ink-2">{it.body}</span>
                 </span>
+                {Icon === IconFerry && (
+                  <button
+                    type="button"
+                    onClick={onFerry}
+                    className="press mt-0.5 h-8 flex-none self-start rounded-full bg-ink-1 px-3 text-[12px] font-semibold text-white"
+                    data-testid="stay-ferry"
+                  >
+                    {t.ferry.all}
+                  </button>
+                )}
               </li>
             );
           })}
@@ -113,6 +123,7 @@ export default function StayView() {
           </li>
         </ul>
         <p className="mt-3 text-[11px] leading-relaxed text-ink-3">{t.stay.offline}</p>
+        <p className="mt-1 text-[11px] leading-relaxed text-ink-3">{t.weather.credit}</p>
       </section>
     </div>
   );

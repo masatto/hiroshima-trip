@@ -14,6 +14,10 @@ import { IconArrow, IconFerry, IconTram, IconWalk } from "./Icons";
 import Photo from "./Photo";
 import type { SheetTarget } from "./Sheet";
 import { stopNumbers } from "./stops";
+import { LivePanel, MiyajimaTiles, type Tool } from "./TodayBlocks";
+import WeatherRow from "./Weather";
+import type { DayWeather } from "@/lib/weather";
+import { FERRY_DATE } from "@/data/ferry";
 
 type Props = {
   day: TripDay;
@@ -22,6 +26,10 @@ type Props = {
   isToday: boolean;
   onOpen: (t: SheetTarget) => void;
   onMap: (placeId?: string) => void;
+  onTool: (t: Tool) => void;
+  weather: DayWeather;
+  /** 今日がこの日なら日本時間の0時からの分（フェリー・潮位の現在表示用） */
+  nowMin: number | null;
 };
 
 export default function TripView({
@@ -30,6 +38,9 @@ export default function TripView({
   isToday,
   onOpen,
   onMap,
+  onTool,
+  weather,
+  nowMin,
 }: Props) {
   const { t, tx } = useApp();
   const numbers = stopNumbers(day);
@@ -51,13 +62,15 @@ export default function TripView({
           />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_45%,rgba(0,0,0,.55)_100%)]" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
-            <p className="font-latin text-[11px] font-semibold tracking-[0.14em] text-white/80">
-              {t.dayShort(n)}
+            <p className="font-latin flex items-center text-[11px] font-semibold tracking-[0.14em] text-white/80">
               {isToday && (
-                <span className="ml-2 rounded-full bg-vermilion px-2 py-0.5 text-[10px] tracking-normal">
-                  {t.today}
+                <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[10px] tracking-[0.12em] text-white" data-testid="live-badge">
+                  <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
+                  {t.live.badge}
                 </span>
               )}
+              {t.dayShort(n)}
+              {isToday && <span className="ml-1.5 font-medium tracking-normal text-white/60">/ 3 · {t.today}</span>}
             </p>
             <h2
               id={`day-title-${n}`}
@@ -77,8 +90,19 @@ export default function TripView({
         </div>
       </section>
 
+      {/* 旅行当日は「今日」のパネル、それ以外は天気だけ */}
+      {isToday ? (
+        <LivePanel day={day} weather={weather} nowPeriod={nowPeriod} onTool={onTool} />
+      ) : (
+        <div className="mt-3 px-4 sm:px-0">
+          <WeatherRow w={weather} />
+        </div>
+      )}
+
       {/* ルート：地点番号は地図と共通 */}
       <RouteStrip day={day} numbers={numbers} onMap={onMap} />
+
+      {day.area === "miyajima" && <MiyajimaTiles nowMin={day.date === FERRY_DATE ? nowMin : null} isFerryDay={day.date === FERRY_DATE} onTool={onTool} />}
 
       {/* 時間帯ごとの予定 */}
       <div className="mt-2 px-4 sm:px-0">
@@ -109,6 +133,7 @@ export default function TripView({
                     item={it}
                     num={it.placeId ? numbers.get(it.placeId) : undefined}
                     onOpen={onOpen}
+                    onTool={onTool}
                   />
                 ))}
               </ul>
@@ -127,14 +152,18 @@ function Item({
   item,
   num,
   onOpen,
+  onTool,
 }: {
   item: TripItem;
   num?: number;
   onOpen: (t: SheetTarget) => void;
+  onTool: (t: Tool) => void;
 }) {
   const { t, tx } = useApp();
   const spot = item.spotId ? getSpot(item.spotId) : undefined;
-  const target: SheetTarget = item.spotId
+  const target: SheetTarget = item.tool
+    ? { placeId: item.placeId }
+    : item.spotId
     ? { spotId: item.spotId, placeId: item.placeId }
     : item.placeId
       ? { placeId: item.placeId }
@@ -204,7 +233,11 @@ function Item({
       {target ? (
         <button
           type="button"
-          onClick={() => onOpen(target)}
+          onClick={() =>
+            item.tool
+              ? onTool({ kind: "ferry", dir: item.tool === "ferry-to-island" ? "toIsland" : "toMainland" })
+              : onOpen(target)
+          }
           className="press flex w-full items-start gap-3 text-left"
           aria-haspopup="dialog"
           data-item={item.id}

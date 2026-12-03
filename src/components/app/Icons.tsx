@@ -34,6 +34,34 @@ export const IconStay = ({ className = "h-6 w-6" }: P) => (
     <path d="M7 19v-5h10v5M3 19h18" />
   </svg>
 );
+export const IconHomeTab = ({ className = "h-6 w-6" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+  </svg>
+);
+export const IconPlus = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconMinus = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M5 12h14" />
+  </svg>
+);
+/** 全体表示（四隅） */
+export const IconFit = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4" />
+  </svg>
+);
+export const IconRoute = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="6" r="2" />
+    <path d="M8 18h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" />
+  </svg>
+);
 export const IconArrow = ({ className = "h-4 w-4" }: P) => (
   <svg {...base} className={className}>
     <path d="M5 12h14M13 6l6 6-6 6" />

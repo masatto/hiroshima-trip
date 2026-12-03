@@ -3,14 +3,14 @@
 import { motion, useReducedMotion } from "motion/react";
 import { DAYS } from "@/data/trip";
 import { useApp } from "@/i18n/app";
-import { IconGuide, IconMap, IconStay, IconTrip } from "./Icons";
+import { IconGuide, IconHomeTab, IconMap, IconStay, IconTrip } from "./Icons";
 
-export type Tab = "trip" | "map" | "guide" | "stay";
-export const TABS: Tab[] = ["trip", "map", "guide", "stay"];
+export type Tab = "home" | "trip" | "map" | "guide" | "stay";
+export const TABS: Tab[] = ["home", "trip", "map", "guide", "stay"];
 
 /**
  * 画面下の固定ドック。親指で届く位置に「日付」と「タブ」をまとめる。
- * 日付の行は「日程」「地図」のときだけ出し、2つの画面で選択中の日を共有する。
+ * 日付の行は「日程」のときだけ出す（地図は画面上部に日付の切り替えがある）。選択中の日は日程・地図で共有する。
  */
 export default function Dock({
   tab,
@@ -27,8 +27,8 @@ export default function Dock({
 }) {
   const { t, tx } = useApp();
   const reduce = useReducedMotion();
-  const showDays = tab === "trip" || tab === "map";
-  const icons = { trip: IconTrip, map: IconMap, guide: IconGuide, stay: IconStay };
+  const showDays = tab === "trip";
+  const icons = { home: IconHomeTab, trip: IconTrip, map: IconMap, guide: IconGuide, stay: IconStay };
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
@@ -78,7 +78,7 @@ export default function Dock({
             })}
           </div>
         </motion.div>
-        <div className={`grid grid-cols-4 ${showDays ? "border-t border-white/10 pt-1" : ""}`}>
+        <div className={`grid grid-cols-5 ${showDays ? "border-t border-white/10 pt-1" : ""}`}>
           {TABS.map((id) => {
             const Icon = icons[id];
             const on = tab === id;
@@ -88,13 +88,13 @@ export default function Dock({
                 type="button"
                 onClick={() => onTab(id)}
                 aria-current={on ? "page" : undefined}
-                className={`press flex h-12 flex-col items-center justify-center gap-0.5 rounded-[18px] ${
+                className={`press flex h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[18px] ${
                   on ? "text-white" : "text-white/45"
                 }`}
                 data-testid={`tab-${id}`}
               >
                 <Icon className="h-[22px] w-[22px]" />
-                <span className="text-[10.5px] font-medium">{t.tabs[id]}</span>
+                <span className="max-w-full truncate px-0.5 text-[10.5px] font-medium">{t.tabs[id]}</span>
               </button>
             );
           })}

@@ -1,19 +1,17 @@
 "use client";
 
-import { Fragment } from "react";
-import { getPlace } from "@/data/places";
 import { getSpot } from "@/data/spots";
 import {
-  dayStops,
   type PeriodId,
   type TripDay,
   type TripItem,
 } from "@/data/trip";
 import { useApp } from "@/i18n/app";
-import { IconArrow, IconFerry, IconTram, IconWalk } from "./Icons";
+import { IconArrow } from "./Icons";
+import MapPanel from "./MapPanel";
 import Photo from "./Photo";
 import type { SheetTarget } from "./Sheet";
-import { stopNumbers } from "./stops";
+import { stopNumbers, viewsOf } from "./stops";
 import { LivePanel, MiyajimaTiles, type Tool } from "./TodayBlocks";
 import WeatherRow from "./Weather";
 import type { DayWeather } from "@/lib/weather";
@@ -103,8 +101,8 @@ export default function TripView({
       {/* 宮島の日は潮位・フェリーをルートより上に（当日すぐ見られるように） */}
       {day.area === "miyajima" && <MiyajimaTiles nowMin={day.date === FERRY_DATE ? nowMin : null} isFerryDay={day.date === FERRY_DATE} onTool={onTool} />}
 
-      {/* ルート：地点番号は地図と共通 */}
-      <RouteStrip day={day} numbers={numbers} onMap={onMap} />
+      {/* 地図の簡易プレビュー（番号は日程・地図で共通）。タップで地図画面へ */}
+      <MapPreview day={day} onMap={onMap} />
 
       {/* 時間帯ごとの予定 */}
       <div className="mt-2 px-4 sm:px-0">
@@ -262,77 +260,35 @@ function Item({
   );
 }
 
-const MODE_ICON = {
-  tram: IconTram,
-  train: IconTram,
-  walk: IconWalk,
-  ferry: IconFerry,
-};
-
-function RouteStrip({
-  day,
-  numbers,
-  onMap,
-}: {
-  day: TripDay;
-  numbers: Map<string, number>;
-  onMap: (placeId?: string) => void;
-}) {
+/** 日程ページの地図：位置関係をつかむための簡易プレビュー（操作は地図画面で） */
+function MapPreview({ day, onMap }: { day: TripDay; onMap: (placeId?: string) => void }) {
   const { t, tx } = useApp();
-  const stops = dayStops(day);
-  const modeBetween = (a: string, b: string) => {
-    const r = day.route.find(
-      (s) => (s.from === a && s.to === b) || (s.from === b && s.to === a),
-    );
-    if (r) return r.mode;
-    return getPlace(a)?.view !== getPlace(b)?.view ? "train" : "walk";
-  };
+  const views = viewsOf(day);
+  const view = views.has("miyajima") ? "miyajima" : "city";
+  const n = day.index + 1;
+  const count = stopNumbers(day).size;
   return (
-    <div className="mt-3 flex items-center gap-2 pl-4 pr-4 sm:px-0">
-      <nav
-        aria-label={t.trip.route}
-        className="rail -my-1.5 min-w-0 flex-1 items-center gap-1.5 pb-2.5 pr-6 pt-1.5 [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
-        data-testid="route-strip"
-      >
-        {stops.map((id, i) => {
-          const pl = getPlace(id)!;
-          const Mode = i > 0 ? MODE_ICON[modeBetween(stops[i - 1], id)] : null;
-          const short = tx(pl.name)
-            .replace(/[（(].*?[）)]/g, "")
-            .trim();
-          return (
-            <Fragment key={`${id}-${i}`}>
-              {Mode && (
-                <span className="flex items-center text-ink-3" aria-hidden>
-                  <Mode className="h-3.5 w-3.5" />
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => onMap(id)}
-                className="press hit flex h-8 items-center gap-1.5 rounded-full border border-hair bg-surface pl-1 pr-3 text-[12.5px] font-medium"
-              >
-                <span
-                  className={`font-latin flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold text-white ${
-                    id === "hotel" ? "bg-hotel" : "bg-ink-1"
-                  }`}
-                >
-                  {id === "hotel" ? "H" : numbers.get(id)}
-                </span>
-                <span className="whitespace-nowrap">{short}</span>
-              </button>
-            </Fragment>
-          );
-        })}
-      </nav>
+    <div className="mt-3 px-4 sm:px-0">
       <button
         type="button"
         onClick={() => onMap()}
-        className="press hit mb-1 flex h-8 flex-none items-center gap-1 whitespace-nowrap rounded-full bg-ink-1 px-3 text-[12.5px] font-medium text-white"
+        className="press group relative block w-full overflow-hidden rounded-[20px] text-left"
+        aria-label={`${t.trip.onMap} · ${tx(day.title)}`}
         data-testid="open-map"
       >
-        {t.trip.onMap}
-        <IconArrow className="h-3.5 w-3.5" />
+        <div className="pointer-events-none" aria-hidden>
+          <MapPanel day={n} view={view} selected={null} onSelect={() => {}} onOpen={() => {}} showNote={false} preview className="h-[150px]" />
+        </div>
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[linear-gradient(180deg,rgba(244,242,237,0),rgba(244,242,237,.95)_55%)] px-3.5 pb-2.5 pt-6">
+          <span className="text-[12px] text-ink-2">
+            {t.trip.stopsCount(count)}
+            {views.size > 1 && ` · ${t.map.city}・${t.map.miyajima}`}
+          </span>
+          <span className="flex items-center gap-1 rounded-full bg-ink-1 px-3 py-1.5 text-[12.5px] font-semibold text-white">
+            {t.trip.onMap}
+            <IconArrow className="h-3.5 w-3.5" />
+          </span>
+        </span>
       </button>
     </div>
   );

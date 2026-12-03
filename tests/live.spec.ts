@@ -18,9 +18,10 @@ const PIXEL = Buffer.from(
 const jst = (s: string) => new Date(`${s}:00+09:00`);
 
 let weatherCalls = 0;
-async function setup(page: Page, at: string, opts: { weather?: "ok" | "fail"; lang?: "ja" | "ko" } = {}) {
+async function setup(page: Page, at: string, opts: { weather?: "ok" | "fail"; lang?: "ja" | "ko"; hash?: string } = {}) {
   weatherCalls = 0;
   await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (r) => r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }));
+  await page.route(/cyberjapandata\.gsi\.go\.jp/, (r) => r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }));
   await page.route(/api\.open-meteo\.com/, (r) => {
     weatherCalls++;
     return opts.weather === "fail"
@@ -35,8 +36,10 @@ async function setup(page: Page, at: string, opts: { weather?: "ok" | "fail"; la
       sessionStorage.setItem("init", "1");
     }
   }, opts.lang ?? null);
-  await page.goto("/");
-  await expect(page.getByTestId("dock")).toBeVisible();
+  // 旅行期間中の Home は当日の LIVE 画面。それ以外の日は日程タブで確認する
+  const hash = opts.hash ?? "#trip";
+  await page.goto(`/${hash}`);
+  await expect(page.getByTestId(hash ? `tab-${hash.slice(1)}` : "tab-home")).toHaveAttribute("aria-current", "page");
 }
 
 // ── データ（画面を通さずに確認） ──
@@ -94,12 +97,14 @@ test("周辺検索：検索語は日本語のエリア名＋カテゴリ、最�
 // ── 日付の判定（日本時間） ──
 
 test("日本時間の日付境界で旅行当日の表示に切り替わる", async ({ page }) => {
-  await setup(page, "2026-12-27T23:59");
-  await expect(page.getByTestId("countdown")).toContainText("D-1");
+  // Home を開いたまま日付が変わると、Home が LIVE 画面に切り替わる
+  await setup(page, "2026-12-27T23:59", { hash: "" });
+  await expect(page.getByTestId("home-countdown")).toContainText("D-1");
   await expect(page.getByTestId("live-panel")).toHaveCount(0);
   // 1分後（日本時間 0:00）に切り替わる
   await page.clock.fastForward("01:05");
-  await expect(page.getByTestId("live-panel")).toBeVisible();
+  await expect(page.getByTestId("home")).toHaveCount(0);
+  await expect(page.getByTestId("home-live").getByTestId("live-panel")).toBeVisible();
   await expect(page.locator("header[data-live]")).toBeVisible();
   await expect(page.getByTestId("countdown")).toContainText("DAY 1");
   await expect(page.getByTestId("live-badge")).toBeVisible();

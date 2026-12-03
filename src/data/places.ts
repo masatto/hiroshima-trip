@@ -2,7 +2,8 @@ import type { L10n } from "./types";
 
 /**
  * 地図に表示する地点。
- * 座標は地図上の位置関係を示すための概略値（実際の入口や建物の位置とは数十m程度ずれることがある）。
+ * 座標は国土地理院の地図（標準地図）と住所検索で確認した値（ホテルは住所「中区銀山町10-17」の位置）。
+ * 入口や建物の中心とは数十m程度ずれることがある。
  */
 export type MapView = "city" | "miyajima";
 export type PlaceKind = "hotel" | "sight" | "food" | "transit" | "area";
@@ -26,8 +27,8 @@ export const PLACES: Place[] = [
     id: "hotel",
     view: "city",
     kind: "hotel",
-    lat: 34.3921,
-    lon: 132.4691,
+    lat: 34.391933,
+    lon: 132.46698,
     name: { ja: "ホテル（銀山町）", ko: "호텔 (가나야마초)" },
     mapQuery: "クインテッサホテル広島銀山町",
   },
@@ -65,7 +66,7 @@ export const PLACES: Place[] = [
     id: "museum",
     view: "city",
     kind: "sight",
-    lat: 34.3914,
+    lat: 34.3916,
     lon: 132.4521,
     name: { ja: "平和記念資料館", ko: "평화기념자료관" },
     spotId: "peace-museum",
@@ -136,8 +137,8 @@ export const PLACES: Place[] = [
     id: "miyajima-pier",
     view: "miyajima",
     kind: "transit",
-    lat: 34.3012,
-    lon: 132.3227,
+    lat: 34.3024,
+    lon: 132.3222,
     name: { ja: "宮島桟橋", ko: "미야지마 선착장" },
     mapQuery: "宮島桟橋",
   },
@@ -146,7 +147,7 @@ export const PLACES: Place[] = [
     view: "miyajima",
     kind: "sight",
     lat: 34.2999,
-    lon: 132.3211,
+    lon: 132.3214,
     name: { ja: "鹿のいる海辺", ko: "사슴이 있는 바닷가" },
     spotId: "deer",
     mapQuery: "宮島 御笠浜",

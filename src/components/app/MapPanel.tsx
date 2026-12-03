@@ -31,25 +31,92 @@ const BG: Record<
   city: {
     fallback: { n: 34.4072, s: 34.3852, w: 132.4425, e: 132.4835 },
     rivers: [
-      [[34.42, 132.4525], [34.4075, 132.4518], [34.4005, 132.4513], [34.3965, 132.4517], [34.3925, 132.4502], [34.388, 132.4492], [34.37, 132.448]],
-      [[34.3968, 132.4522], [34.3955, 132.4537], [34.3925, 132.4542], [34.3885, 132.4548], [34.37, 132.457]],
-      [[34.42, 132.4682], [34.4075, 132.4688], [34.4035, 132.4693], [34.3995, 132.4699], [34.3955, 132.4712], [34.3915, 132.4719], [34.3875, 132.4716], [34.37, 132.4708]],
-      [[34.4002, 132.4705], [34.3985, 132.4745], [34.3968, 132.4785], [34.3945, 132.481], [34.388, 132.49]],
-      [[34.42, 132.4395], [34.40, 132.4405], [34.385, 132.438], [34.37, 132.436]],
+      [
+        [34.42, 132.4525],
+        [34.4075, 132.4518],
+        [34.4005, 132.4513],
+        [34.3965, 132.4517],
+        [34.3925, 132.4502],
+        [34.388, 132.4492],
+        [34.37, 132.448],
+      ],
+      [
+        [34.3968, 132.4522],
+        [34.3955, 132.4537],
+        [34.3925, 132.4542],
+        [34.3885, 132.4548],
+        [34.37, 132.457],
+      ],
+      [
+        [34.42, 132.4682],
+        [34.4075, 132.4688],
+        [34.4035, 132.4693],
+        [34.3995, 132.4699],
+        [34.3955, 132.4712],
+        [34.3915, 132.4719],
+        [34.3875, 132.4716],
+        [34.37, 132.4708],
+      ],
+      [
+        [34.4002, 132.4705],
+        [34.3985, 132.4745],
+        [34.3968, 132.4785],
+        [34.3945, 132.481],
+        [34.388, 132.49],
+      ],
+      [
+        [34.42, 132.4395],
+        [34.4, 132.4405],
+        [34.385, 132.438],
+        [34.37, 132.436],
+      ],
     ],
     roads: [
-      [[34.3893, 132.44], [34.3895, 132.456], [34.3897, 132.465], [34.3899, 132.49]],
-      [[34.3957, 132.44], [34.3953, 132.456], [34.3942, 132.464], [34.3936, 132.469], [34.3955, 132.4735], [34.3975, 132.4755]],
-      [[34.41, 132.4594], [34.3955, 132.4598], [34.38, 132.4602]],
+      [
+        [34.3893, 132.44],
+        [34.3895, 132.456],
+        [34.3897, 132.465],
+        [34.3899, 132.49],
+      ],
+      [
+        [34.3957, 132.44],
+        [34.3953, 132.456],
+        [34.3942, 132.464],
+        [34.3936, 132.469],
+        [34.3955, 132.4735],
+        [34.3975, 132.4755],
+      ],
+      [
+        [34.41, 132.4594],
+        [34.3955, 132.4598],
+        [34.38, 132.4602],
+      ],
     ],
     parks: [
-      [[34.3958, 132.452], [34.3955, 132.4537], [34.3905, 132.4546], [34.3893, 132.453], [34.3893, 132.4505], [34.3925, 132.4503]],
-      [[34.4048, 132.457], [34.4048, 132.4618], [34.4005, 132.4618], [34.4005, 132.457]],
-      [[34.4018, 132.4662], [34.4018, 132.4692], [34.3995, 132.4694], [34.3995, 132.4664]],
+      [
+        [34.3958, 132.452],
+        [34.3955, 132.4537],
+        [34.3905, 132.4546],
+        [34.3893, 132.453],
+        [34.3893, 132.4505],
+        [34.3925, 132.4503],
+      ],
+      [
+        [34.4048, 132.457],
+        [34.4048, 132.4618],
+        [34.4005, 132.4618],
+        [34.4005, 132.457],
+      ],
+      [
+        [34.4018, 132.4662],
+        [34.4018, 132.4692],
+        [34.3995, 132.4694],
+        [34.3995, 132.4664],
+      ],
     ],
     labels: [
       { at: [34.3862, 132.4505], ja: "本川", ko: "혼카와", water: true },
-      { at: [34.3866, 132.4570], ja: "元安川", ko: "모토야스강", water: true },
+      { at: [34.3866, 132.457], ja: "元安川", ko: "모토야스강", water: true },
       { at: [34.3866, 132.4738], ja: "京橋川", ko: "교바시강", water: true },
       { at: [34.3888, 132.4675], ja: "平和大通り", ko: "평화대로" },
     ],
@@ -57,8 +124,36 @@ const BG: Record<
   miyajima: {
     fallback: { n: 34.3138, s: 34.2928, w: 132.2995, e: 132.3345 },
     land: [
-      [[34.34, 132.27], [34.318, 132.2955], [34.3135, 132.2995], [34.311, 132.3045], [34.3125, 132.311], [34.316, 132.318], [34.32, 132.326], [34.324, 132.332], [34.33, 132.35], [34.34, 132.35]],
-      [[34.27, 132.27], [34.2975, 132.27], [34.2985, 132.31], [34.2985, 132.315], [34.2975, 132.3172], [34.2955, 132.3188], [34.2953, 132.32], [34.298, 132.3203], [34.2993, 132.3205], [34.3008, 132.3214], [34.303, 132.3235], [34.3025, 132.327], [34.3, 132.33], [34.297, 132.334], [34.29, 132.345], [34.27, 132.35]],
+      [
+        [34.34, 132.27],
+        [34.318, 132.2955],
+        [34.3135, 132.2995],
+        [34.311, 132.3045],
+        [34.3125, 132.311],
+        [34.316, 132.318],
+        [34.32, 132.326],
+        [34.324, 132.332],
+        [34.33, 132.35],
+        [34.34, 132.35],
+      ],
+      [
+        [34.27, 132.27],
+        [34.2975, 132.27],
+        [34.2985, 132.31],
+        [34.2985, 132.315],
+        [34.2975, 132.3172],
+        [34.2955, 132.3188],
+        [34.2953, 132.32],
+        [34.298, 132.3203],
+        [34.2993, 132.3205],
+        [34.3008, 132.3214],
+        [34.303, 132.3235],
+        [34.3025, 132.327],
+        [34.3, 132.33],
+        [34.297, 132.334],
+        [34.29, 132.345],
+        [34.27, 132.35],
+      ],
     ],
     labels: [
       { at: [34.3068, 132.3125], ja: "大野瀬戸", ko: "오노 해협", water: true },
@@ -105,9 +200,20 @@ type Props = {
   className?: string;
   /** 右上の注記を出すか */
   showNote?: boolean;
+  /** 日程ページの簡易プレビュー（方位・縮尺を省略） */
+  preview?: boolean;
 };
 
-export default function MapPanel({ day, view, selected, onSelect, onOpen, className = "", showNote = true }: Props) {
+export default function MapPanel({
+  day,
+  view,
+  selected,
+  onSelect,
+  onOpen,
+  className = "",
+  showNote = true,
+  preview = false,
+}: Props) {
   const { t, lang, tx } = useApp();
   const reduce = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
@@ -118,7 +224,8 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
     if (!el) return;
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      if (width > 0 && height > 0) setSize({ w: Math.round(width), h: Math.round(height) });
+      if (width > 0 && height > 0)
+        setSize({ w: Math.round(width), h: Math.round(height) });
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -130,7 +237,9 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
     const ids = new Set<string>([...numbers.keys()]);
     if (view === "city") ids.add("hotel");
     if (day === 2 && view === "miyajima") ids.add("otorii");
-    return [...ids].map((id) => getPlace(id)!).filter((p) => p && p.view === view);
+    return [...ids]
+      .map((id) => getPlace(id)!)
+      .filter((p) => p && p.view === view);
   }, [numbers, view, day]);
 
   const b = useMemo(() => {
@@ -142,23 +251,36 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
   const y = (lat: number) => ((b.n - lat) / (b.n - b.s)) * size.h;
   const mPerPx = ((b.e - b.w) * k * M_PER_DEG_LAT) / size.w;
   const path = (pts: LatLon[], close = false) =>
-    pts.map(([la, lo], i) => `${i ? "L" : "M"}${x(lo).toFixed(1)} ${y(la).toFixed(1)}`).join(" ") + (close ? "Z" : "");
+    pts
+      .map(
+        ([la, lo], i) =>
+          `${i ? "L" : "M"}${x(lo).toFixed(1)} ${y(la).toFixed(1)}`,
+      )
+      .join(" ") + (close ? "Z" : "");
   const arc = (a: Place, c: Place, bend: number) => {
-    const x1 = x(a.lon), y1 = y(a.lat), x2 = x(c.lon), y2 = y(c.lat);
-    const cx = (x1 + x2) / 2 - (y2 - y1) * bend, cy = (y1 + y2) / 2 + (x2 - x1) * bend;
+    const x1 = x(a.lon),
+      y1 = y(a.lat),
+      x2 = x(c.lon),
+      y2 = y(c.lat);
+    const cx = (x1 + x2) / 2 - (y2 - y1) * bend,
+      cy = (y1 + y2) / 2 + (x2 - x1) * bend;
     return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   };
 
-  const segs = d.route.filter((r) => getPlace(r.from)?.view === view && getPlace(r.to)?.view === view);
+  const segs = d.route.filter(
+    (r) => getPlace(r.from)?.view === view && getPlace(r.to)?.view === view,
+  );
   const bg = BG[view];
-  const scaleM = [100, 200, 250, 500, 1000].find((m) => m / mPerPx > size.w * 0.14) ?? 1000;
+  const scaleM =
+    [100, 200, 250, 500, 1000].find((m) => m / mPerPx > size.w * 0.14) ?? 1000;
   const key = `${day}-${view}-${size.w}x${size.h}`;
   const sel = selected ? getPlace(selected) : null;
 
   // ピンの表示位置：画面外は端に寄せ、重なるピンは少し離して引き出し線でつなぐ
   const PAD = 18;
   const pins = places.map((pl) => {
-    const tx0 = x(pl.lon), ty0 = y(pl.lat);
+    const tx0 = x(pl.lon),
+      ty0 = y(pl.lat);
     const px = Math.min(size.w - PAD, Math.max(PAD, tx0));
     const py = Math.min(size.h - PAD, Math.max(PAD, ty0));
     return { pl, tx: tx0, ty: ty0, px, py, edge: px !== tx0 || py !== ty0 };
@@ -166,8 +288,10 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
   for (let iter = 0; iter < 40; iter++) {
     for (let i = 0; i < pins.length; i++)
       for (let j = i + 1; j < pins.length; j++) {
-        const a = pins[i], c = pins[j];
-        let dx = c.px - a.px, dy = c.py - a.py;
+        const a = pins[i],
+          c = pins[j];
+        let dx = c.px - a.px,
+          dy = c.py - a.py;
         let dist = Math.hypot(dx, dy);
         const min = 27;
         if (dist >= min) continue;
@@ -177,8 +301,10 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
           dist = 1;
         }
         const push = (min - dist) / 2;
-        a.px -= (dx / dist) * push; a.py -= (dy / dist) * push;
-        c.px += (dx / dist) * push; c.py += (dy / dist) * push;
+        a.px -= (dx / dist) * push;
+        a.py -= (dy / dist) * push;
+        c.px += (dx / dist) * push;
+        c.py += (dy / dist) * push;
       }
   }
 
@@ -186,19 +312,30 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
     <div
       ref={box}
       className={`relative overflow-hidden bg-[#ebe7df] ${className}`}
-      data-testid="trip-map"
+      data-testid={preview ? "map-preview" : "map-schematic"}
       data-view={view}
       data-day={day}
       onClick={(e) => {
         if (e.target === e.currentTarget) onSelect(null);
       }}
     >
-      <svg viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 h-full w-full" aria-hidden onClick={() => onSelect(null)}>
+      <svg
+        viewBox={`0 0 ${size.w} ${size.h}`}
+        className="absolute inset-0 h-full w-full"
+        aria-hidden
+        onClick={() => onSelect(null)}
+      >
         {view === "miyajima" && (
           <>
             <rect width={size.w} height={size.h} fill="#d3e0e2" />
             {bg.land!.map((p, i) => (
-              <path key={i} d={path(p, true)} fill="#ebe7df" stroke="#d6d0c4" strokeWidth={1} />
+              <path
+                key={i}
+                d={path(p, true)}
+                fill="#ebe7df"
+                stroke="#d6d0c4"
+                strokeWidth={1}
+              />
             ))}
           </>
         )}
@@ -206,14 +343,31 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
           <path key={i} d={path(p, true)} fill="#dde2d0" />
         ))}
         {bg.roads?.map((p, i) => (
-          <path key={i} d={path(p)} fill="none" stroke="#fbfaf7" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            key={i}
+            d={path(p)}
+            fill="none"
+            stroke="#fbfaf7"
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ))}
         {bg.rivers?.map((p, i) => (
-          <path key={i} d={path(p)} fill="none" stroke="#c9dadd" strokeWidth={Math.max(6, 70 / mPerPx)} strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            key={i}
+            d={path(p)}
+            fill="none"
+            stroke="#c9dadd"
+            strokeWidth={Math.max(6, 70 / mPerPx)}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ))}
 
         {segs.map((sg, i) => {
-          const a = getPlace(sg.from)!, c = getPlace(sg.to)!;
+          const a = getPlace(sg.from)!,
+            c = getPlace(sg.to)!;
           const dd = arc(a, c, sg.mode === "ferry" ? -0.16 : 0.1);
           const st =
             sg.mode === "ferry"
@@ -233,7 +387,11 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
                   strokeLinecap="round"
                   initial={{ pathLength: reduce ? 1 : 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.7, delay: 0.1 + Math.min(i * 0.09, 0.8), ease: [0.4, 0, 0.2, 1] }}
+                  transition={{
+                    duration: 0.7,
+                    delay: 0.1 + Math.min(i * 0.09, 0.8),
+                    ease: [0.4, 0, 0.2, 1],
+                  }}
                 />
               </mask>
               <path
@@ -249,7 +407,13 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
               />
               {sg.mode === "ferry" && (
                 <circle r="4.5" fill="#2e6f7d" stroke="#fbfaf7" strokeWidth="2">
-                  {!reduce && <animateMotion dur="6s" repeatCount="indefinite" path={dd} />}
+                  {!reduce && (
+                    <animateMotion
+                      dur="6s"
+                      repeatCount="indefinite"
+                      path={dd}
+                    />
+                  )}
                 </circle>
               )}
             </g>
@@ -259,7 +423,15 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
           .filter((p) => !p.edge && Math.hypot(p.px - p.tx, p.py - p.ty) > 3)
           .map((p) => (
             <g key={`ld-${p.pl.id}`}>
-              <line x1={p.tx} y1={p.ty} x2={p.px} y2={p.py} stroke="#161514" strokeWidth={1} opacity={0.45} />
+              <line
+                x1={p.tx}
+                y1={p.ty}
+                x2={p.px}
+                y2={p.py}
+                stroke="#161514"
+                strokeWidth={1}
+                opacity={0.45}
+              />
               <circle cx={p.tx} cy={p.ty} r={2.5} fill="#161514" />
             </g>
           ))}
@@ -299,12 +471,14 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
           >
             <span
               className={`font-latin flex items-center justify-center rounded-full text-[11px] font-semibold transition-transform duration-200 ${
-                minor ? "h-2.5 w-2.5 bg-vermilion ring-2 ring-[#ebe7df]" : "h-[22px] w-[22px] ring-2 ring-[#fbfaf7]"
+                minor
+                  ? "h-2.5 w-2.5 bg-vermilion ring-2 ring-[#ebe7df]"
+                  : "h-[22px] w-[22px] ring-2 ring-[#fbfaf7]"
               } ${isHotel ? "bg-hotel text-white" : num ? (on ? "bg-vermilion text-white" : "bg-ink-1 text-white") : ""} ${
                 on ? "scale-125 shadow-[0_4px_12px_rgba(0,0,0,.25)]" : ""
               }`}
             >
-              {isHotel ? "H" : num ?? ""}
+              {isHotel ? "H" : (num ?? "")}
             </span>
             {edge && (
               <span
@@ -312,7 +486,10 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
                   px > size.w / 2 ? "right-full" : "left-full"
                 }`}
               >
-                {tx(pl.name).replace(/[（(].*?[）)]/g, "").trim()} →
+                {tx(pl.name)
+                  .replace(/[（(].*?[）)]/g, "")
+                  .trim()}{" "}
+                →
               </span>
             )}
           </button>
@@ -320,16 +497,31 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
       })}
 
       {/* 方位・縮尺 */}
-      <div className="pointer-events-none absolute right-3 top-3 flex flex-col items-center text-ink-3" aria-hidden>
-        <svg width="10" height="14" viewBox="0 0 10 14">
-          <path d="M5 0 10 14 5 10 0 14Z" fill="currentColor" />
-        </svg>
-        <span className="font-latin text-[11px] font-semibold">N</span>
-      </div>
-      <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[10.5px] text-ink-3" aria-hidden>
-        <span className="block h-1 border-x border-b border-ink-3" style={{ width: scaleM / mPerPx }} />
-        <span className="font-latin">{scaleM >= 1000 ? `${scaleM / 1000} km` : `${scaleM} m`}</span>
-      </div>
+      {!preview && (
+        <>
+          <div
+            className="pointer-events-none absolute right-3 top-3 flex flex-col items-center text-ink-3"
+            aria-hidden
+          >
+            <svg width="10" height="14" viewBox="0 0 10 14">
+              <path d="M5 0 10 14 5 10 0 14Z" fill="currentColor" />
+            </svg>
+            <span className="font-latin text-[11px] font-semibold">N</span>
+          </div>
+          <div
+            className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[10.5px] text-ink-3"
+            aria-hidden
+          >
+            <span
+              className="block h-1 border-x border-b border-ink-3"
+              style={{ width: scaleM / mPerPx }}
+            />
+            <span className="font-latin">
+              {scaleM >= 1000 ? `${scaleM / 1000} km` : `${scaleM} m`}
+            </span>
+          </div>
+        </>
+      )}
       {showNote && view === "miyajima" && (
         <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/85 px-2.5 py-1 text-[10.5px] text-ink-2">
           ↗ {t.map.toCity}
@@ -358,10 +550,12 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
                   sel.id === "hotel" ? "bg-hotel" : "bg-vermilion"
                 }`}
               >
-                {sel.id === "hotel" ? "H" : numbers.get(sel.id) ?? "·"}
+                {sel.id === "hotel" ? "H" : (numbers.get(sel.id) ?? "·")}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14.5px] font-semibold">{tx(sel.name)}</span>
+                <span className="block truncate text-[14.5px] font-semibold">
+                  {tx(sel.name)}
+                </span>
               </span>
               <IconArrow className="h-4 w-4 flex-none text-ink-3" />
             </button>

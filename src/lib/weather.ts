@@ -180,6 +180,7 @@ export type DayWeather =
   | { kind: "notYet"; from: string }
   | { kind: "none" } // 取得できない（オフライン・エラーでキャッシュもない）
   | { kind: "loading" }
+  | { kind: "past" } // 過ぎた日で予報が手元にない（旅行後）→ 何も出さない
   | { kind: "ok"; day: DailyForecast; current: AreaForecast["current"]; fetchedAt: number; stale: boolean };
 
 /** 指定日・地点の表示用データ */
@@ -188,6 +189,7 @@ export function dayWeather(state: WeatherState, area: WeatherArea, date: string,
   if (today && daysBetween(today, date) > FORECAST_DAYS - 1) return { kind: "notYet", from: forecastAvailableFrom(date) };
   const data = state.status === "idle" ? null : state.data;
   const day = data?.areas[area].daily.find((d) => d.date === date);
+  if ((!data || !day) && today && today > date) return { kind: "past" };
   if (!data || !day) return state.status === "loading" || state.status === "idle" ? { kind: "loading" } : { kind: "none" };
   const age = (realNow?.getTime() ?? Date.now()) - data.fetchedAt;
   const current = isToday && age < CURRENT_MAX_AGE_MS ? data.areas[area].current : null;

@@ -20,9 +20,13 @@ export default function AppHeader({
 
   let badge: { big: string; small: string } | null = null;
   if (phase?.kind === "before")
-    badge = { big: `D-${phase.daysLeft}`, small: phase.daysLeft === 1 ? t.phase.tomorrow : t.phase.before };
-  else if (phase?.kind === "during") badge = { big: `DAY ${phase.dayIndex + 1}`, small: t.live.badge };
-  else if (phase?.kind === "after") badge = { big: "—", small: t.phase.after };
+    badge = {
+      big: `D-${phase.daysLeft}`,
+      small: phase.daysLeft === 1 ? t.phase.tomorrow : t.phase.before,
+    };
+  else if (phase?.kind === "during")
+    badge = { big: `DAY ${phase.dayIndex + 1}`, small: t.live.badge };
+  else if (phase?.kind === "after") badge = { big: t.phase.after, small: "" };
 
   return (
     <header
@@ -33,18 +37,34 @@ export default function AppHeader({
     >
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
         <div className="min-w-0 flex-1">
-          <h1 className="font-latin text-[17px] font-semibold leading-none tracking-[-0.01em]">{t.title}</h1>
-          <p className={`mt-1 truncate text-[11.5px] leading-none ${live ? "text-white/60" : "text-ink-2"}`}>
+          <h1 className="font-latin text-[17px] font-semibold leading-none tracking-[-0.01em]">
+            {t.title}
+          </h1>
+          <p
+            className={`mt-1 truncate text-[11.5px] leading-none ${live ? "text-white/60" : "text-ink-2"}`}
+          >
             <span className="font-latin">{t.dates}</span> · {t.nights}
           </p>
         </div>
         {badge && (
-          <div className="text-right" data-testid="countdown" title={badge.small}>
-            <p className="font-latin text-[15px] font-semibold leading-none tracking-[-0.01em]">{badge.big}</p>
-            <p className={`mt-1 flex items-center justify-end gap-1 text-[10.5px] leading-none ${live ? "font-semibold tracking-[0.12em] text-vermilion" : "text-ink-3"}`}>
-              {live && <span className="live-dot h-1.5 w-1.5 rounded-full bg-vermilion" />}
-              {badge.small}
+          <div
+            className="text-right"
+            data-testid="countdown"
+            title={badge.small}
+          >
+            <p className="font-latin text-[15px] font-semibold leading-none tracking-[-0.01em]">
+              {badge.big}
             </p>
+            {badge.small && (
+              <p
+                className={`mt-1 flex items-center justify-end gap-1 text-[10.5px] leading-none ${live ? "font-semibold tracking-[0.12em] text-vermilion-dark-bg" : "text-ink-3"}`}
+              >
+                {live && (
+                  <span className="live-dot h-1.5 w-1.5 rounded-full bg-vermilion-dark-bg" />
+                )}
+                {badge.small}
+              </p>
+            )}
           </div>
         )}
         <div
@@ -66,8 +86,12 @@ export default function AppHeader({
               aria-label={full}
               aria-pressed={lang === code}
               onClick={() => onLang(code)}
-              className={`press font-latin min-h-8 min-w-9 rounded-full px-2 tracking-[0.06em] ${
-                lang === code ? "bg-surface text-ink-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" : live ? "text-white/50" : "text-ink-3"
+              className={`press hit font-latin min-h-8 min-w-10 rounded-full [--hit:-6px_-2px] px-2 tracking-[0.06em] ${
+                lang === code
+                  ? "bg-surface text-ink-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]"
+                  : live
+                    ? "text-white/50"
+                    : "text-ink-3"
               }`}
             >
               {short}
@@ -89,12 +113,22 @@ function PreviewStrip({ now }: { now: Date }) {
     window.location.href = url.toString();
   };
   return (
-    <div className="flex items-center justify-center gap-2 bg-[#f3e6c9] py-1 text-[11px] text-[#6d5016]" data-testid="preview-badge">
-      <span className="font-latin font-semibold tracking-[0.12em]">{t.preview.label}</span>
-      <span className="font-latin">
-        {date} {String(hour).padStart(2, "0")}:{String(minute).padStart(2, "0")} JST
+    <div
+      className="flex items-center justify-center gap-2 bg-[#f3e6c9] py-1 text-[11px] text-[#6d5016]"
+      data-testid="preview-badge"
+    >
+      <span className="font-latin font-semibold tracking-[0.12em]">
+        {t.preview.label}
       </span>
-      <button type="button" onClick={exit} className="underline underline-offset-2">
+      <span className="font-latin">
+        {date} {String(hour).padStart(2, "0")}:{String(minute).padStart(2, "0")}{" "}
+        JST
+      </span>
+      <button
+        type="button"
+        onClick={exit}
+        className="underline underline-offset-2"
+      >
         {t.preview.exit}
       </button>
     </div>

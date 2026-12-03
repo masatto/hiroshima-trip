@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Gowun_Batang, Inter, Shippori_Mincho } from "next/font/google";
+import { Inter } from "next/font/google";
 import ServiceWorker from "@/components/common/ServiceWorker";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { AnswersProvider } from "@/lib/answers";
@@ -11,21 +11,6 @@ import "./globals.css";
 const latin = Inter({
   subsets: ["latin"],
   variable: "--font-latin",
-  display: "swap",
-});
-// 見出し用の明朝体（ヒアリング画面のみで使用）
-const displayJa = Shippori_Mincho({
-  weight: ["500", "600"],
-  subsets: ["latin"],
-  variable: "--font-display-ja",
-  preload: false,
-  display: "swap",
-});
-const displayKo = Gowun_Batang({
-  weight: ["400", "700"],
-  subsets: ["latin"],
-  variable: "--font-display-ko",
-  preload: false,
   display: "swap",
 });
 
@@ -52,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="ko"
-      className={`${latin.variable} ${displayJa.variable} ${displayKo.variable}`}
+      className={latin.variable}
       suppressHydrationWarning
     >
       <head>

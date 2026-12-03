@@ -16,6 +16,7 @@ export default function WeatherRow({ w, tone = "light" }: { w: DayWeather; tone?
   const { t } = useApp();
   const sub = tone === "dark" ? "text-white/60" : "text-ink-3";
 
+  if (w.kind === "past") return null;
   if (w.kind !== "ok") {
     const text = w.kind === "notYet" ? t.weather.notYet(fmtDate(w.from)) : w.kind === "loading" ? t.weather.loading : t.weather.none;
     return (

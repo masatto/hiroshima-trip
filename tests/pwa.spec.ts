@@ -54,6 +54,8 @@ test("一度開けば、オフラインで再読み込みしても使える", as
   await page.getByTestId("open-ferry").click();
   await expect(page.getByTestId("ferry-next-time")).toHaveText("10:10");
   await page.keyboard.press("Escape");
+  // シートを閉じたときの履歴の後片付け（history.back）が終わってから移動する
+  await expect.poll(() => page.evaluate(() => !history.state?.hiroshimaSheet)).toBe(true);
   // ほかのページもオフラインで開ける
   await page.goto("/hearing/");
   await expect(page.locator("body")).not.toBeEmpty();

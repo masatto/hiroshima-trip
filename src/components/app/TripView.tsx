@@ -56,7 +56,8 @@ export default function TripView({
             decorative
             priority
             sizes="(min-width: 1024px) 560px, 100vw"
-            className="aspect-[16/10] w-full"
+            // 旅行当日は天気・フェリーを最初の画面に収めるため低めに
+            className={`w-full ${isToday ? "aspect-[16/7] lg:aspect-[16/9]" : "aspect-[16/10]"}`}
             credit
             creditTop
           />
@@ -64,7 +65,7 @@ export default function TripView({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
             <p className="font-latin flex items-center text-[11px] font-semibold tracking-[0.14em] text-white/80">
               {isToday && (
-                <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[10px] tracking-[0.12em] text-white" data-testid="live-badge">
+                <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[10.5px] tracking-[0.12em] text-white" data-testid="live-badge">
                   <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
                   {t.live.badge}
                 </span>
@@ -92,17 +93,18 @@ export default function TripView({
 
       {/* 旅行当日は「今日」のパネル、それ以外は天気だけ */}
       {isToday ? (
-        <LivePanel day={day} weather={weather} nowPeriod={nowPeriod} onTool={onTool} />
-      ) : (
+        <LivePanel day={day} weather={weather} nowPeriod={nowPeriod} nowMin={nowMin} onTool={onTool} />
+      ) : weather.kind === "past" ? null : (
         <div className="mt-3 px-4 sm:px-0">
           <WeatherRow w={weather} />
         </div>
       )}
 
+      {/* 宮島の日は潮位・フェリーをルートより上に（当日すぐ見られるように） */}
+      {day.area === "miyajima" && <MiyajimaTiles nowMin={day.date === FERRY_DATE ? nowMin : null} isFerryDay={day.date === FERRY_DATE} onTool={onTool} />}
+
       {/* ルート：地点番号は地図と共通 */}
       <RouteStrip day={day} numbers={numbers} onMap={onMap} />
-
-      {day.area === "miyajima" && <MiyajimaTiles nowMin={day.date === FERRY_DATE ? nowMin : null} isFerryDay={day.date === FERRY_DATE} onTool={onTool} />}
 
       {/* 時間帯ごとの予定 */}
       <div className="mt-2 px-4 sm:px-0">
@@ -118,7 +120,7 @@ export default function TripView({
                 {t.periods[p.id]}
                 {isNow && (
                   <span
-                    className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-vermilion px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                    className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-vermilion px-1.5 py-0.5 text-[11px] font-semibold text-white"
                     data-testid="now-marker"
                   >
                     <span className="h-1 w-1 animate-pulse rounded-full bg-white motion-reduce:animate-none" />
@@ -170,24 +172,27 @@ function Item({
       : null;
   const isHotel = item.placeId === "hotel";
 
+  // 「予定」は大半なので印を付けない（読み上げ用の文字だけ残す）。「確定」「当日決定」だけ表示
+  const showStatus = item.status !== "plan";
   const status = (
     <span
-      className={`inline-flex h-[18px] items-center rounded-full px-1.5 text-[10.5px] font-semibold ${
-        item.status === "fixed"
-          ? "bg-ink-1 text-white"
-          : item.status === "plan"
-            ? "border border-ink-1/25 text-ink-1"
-            : "border border-dashed border-ink-1/30 text-ink-2"
-      }`}
+      className={
+        showStatus
+          ? `inline-flex h-[18px] items-center rounded-full px-1.5 text-[11px] font-semibold ${
+              item.status === "fixed" ? "bg-ink-1 text-white" : "border border-dashed border-ink-1/30 text-ink-2"
+            }`
+          : "sr-only"
+      }
       data-status={item.status}
     >
       {t.status[item.status]}
     </span>
   );
+  const metaLine = showStatus || !!item.time;
 
   const body = (
     <>
-      <span className="w-[22px] flex-none pt-[22px]">
+      <span className={`w-[22px] flex-none ${metaLine ? "pt-[22px]" : "pt-[13px]"}`}>
         {(num || isHotel) && (
           <span
             className={`font-latin flex h-[22px] w-[22px] items-center justify-center rounded-full text-[10.5px] font-semibold text-white ${
@@ -200,15 +205,19 @@ function Item({
         )}
       </span>
       <span className="min-w-0 flex-1 py-3">
-        <span className="flex items-center gap-2">
-          {status}
-          {item.time && (
-            <span className="font-latin text-[12px] font-medium text-ink-2">
-              {tx(item.time)}
-            </span>
-          )}
-        </span>
-        <span className="mt-1 block text-[15.5px] font-semibold leading-snug tracking-[-0.01em]">
+        {metaLine ? (
+          <span className="flex items-center gap-2">
+            {status}
+            {item.time && (
+              <span className="font-latin text-[12px] font-medium text-ink-2">
+                {tx(item.time)}
+              </span>
+            )}
+          </span>
+        ) : (
+          status
+        )}
+        <span className={`${metaLine ? "mt-1" : ""} block text-[15.5px] font-semibold leading-snug tracking-[-0.01em]`}>
           {tx(item.title)}
         </span>
         {item.note && (
@@ -282,7 +291,7 @@ function RouteStrip({
     <div className="mt-3 flex items-center gap-2 pl-4 pr-4 sm:px-0">
       <nav
         aria-label={t.trip.route}
-        className="rail min-w-0 flex-1 items-center gap-1.5 pb-1 pr-6 [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
+        className="rail -my-1.5 min-w-0 flex-1 items-center gap-1.5 pb-2.5 pr-6 pt-1.5 [mask-image:linear-gradient(90deg,#000_85%,transparent)]"
         data-testid="route-strip"
       >
         {stops.map((id, i) => {
@@ -301,7 +310,7 @@ function RouteStrip({
               <button
                 type="button"
                 onClick={() => onMap(id)}
-                className="press flex h-8 items-center gap-1.5 rounded-full border border-hair bg-surface pl-1 pr-3 text-[12.5px] font-medium"
+                className="press hit flex h-8 items-center gap-1.5 rounded-full border border-hair bg-surface pl-1 pr-3 text-[12.5px] font-medium"
               >
                 <span
                   className={`font-latin flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold text-white ${
@@ -319,7 +328,7 @@ function RouteStrip({
       <button
         type="button"
         onClick={() => onMap()}
-        className="press mb-1 flex h-8 flex-none items-center gap-1 whitespace-nowrap rounded-full bg-ink-1 px-3 text-[12.5px] font-medium text-white"
+        className="press hit mb-1 flex h-8 flex-none items-center gap-1 whitespace-nowrap rounded-full bg-ink-1 px-3 text-[12.5px] font-medium text-white"
         data-testid="open-map"
       >
         {t.trip.onMap}

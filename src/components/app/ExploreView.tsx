@@ -83,14 +83,14 @@ export default function ExploreView({ defaultArea }: { defaultArea: string }) {
       )}
 
       <p className="mt-5 text-[11.5px] font-medium text-ink-3">{t.explore.area}</p>
-      <div className="rail -mx-5 mt-2 gap-1.5 px-5 pb-1" data-testid="explore-areas">
+      <div className="rail -mx-5 mt-0.5 scroll-px-5 gap-1.5 px-5 py-1.5" data-testid="explore-areas">
         {EXPLORE_AREAS.map((a) => (
           <button
             key={a.id}
             type="button"
             onClick={() => setAreaId(a.id)}
             aria-pressed={areaId === a.id}
-            className={`press min-h-9 flex-none whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium ${
+            className={`press hit min-h-9 flex-none whitespace-nowrap rounded-full px-3.5 [--hit:-4px_0] text-[13px] font-medium ${
               areaId === a.id ? "bg-ink-1 text-white" : "border border-hair bg-surface"
             }`}
             data-area={a.id}
@@ -103,7 +103,7 @@ export default function ExploreView({ defaultArea }: { defaultArea: string }) {
             type="button"
             onClick={() => setAreaId(null)}
             aria-pressed={areaId === null}
-            className={`press min-h-9 flex-none whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium ${
+            className={`press hit min-h-9 flex-none whitespace-nowrap rounded-full px-3.5 [--hit:-4px_0] text-[13px] font-medium ${
               areaId === null ? "bg-ink-1 text-white" : "border border-hair bg-surface"
             }`}
             data-area="anywhere"
@@ -142,7 +142,7 @@ export default function ExploreView({ defaultArea }: { defaultArea: string }) {
       <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-3">
         <IconSearch className="mt-px h-3.5 w-3.5 flex-none" />
         <span>
-          {t.explore.lead} {t.explore.privacy}
+          {t.explore.privacy}
         </span>
       </p>
     </div>

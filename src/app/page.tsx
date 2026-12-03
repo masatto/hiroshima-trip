@@ -27,6 +27,9 @@ const tabFromHash = (): Tab | null => {
   return TABS.includes(h) ? h : null;
 };
 
+const SHEET_STATE = "hiroshimaSheet";
+const isSheetEntry = () => !!(history.state as Record<string, unknown> | null)?.[SHEET_STATE];
+
 /** その日の地図で最初に見せるエリア（宮島がある日は宮島） */
 const defaultView = (day: number): View => (viewsOf(DAYS[day - 1]).has("miyajima") ? "miyajima" : "city");
 
@@ -83,7 +86,9 @@ export default function Home() {
         return;
       }
       scrollMemo.current[tab] = window.scrollY;
-      history.pushState(null, "", `#${next}`);
+      // シート用の履歴の上からタブを移るときは、その履歴を置き換える（戻る1回で前の画面へ）
+      if (isSheetEntry()) history.replaceState(null, "", `#${next}`);
+      else history.pushState(null, "", `#${next}`);
       setTab(next);
     },
     [tab, reduce],
@@ -130,6 +135,44 @@ export default function Home() {
     },
     [go],
   );
+
+  // シートを開いている間は履歴を1つ積み、戻る操作（iPhone の左端スワイプ）ではシートだけを閉じる
+  const overlayOpen = !!sheet || !!tool;
+  const overlayRef = useRef(overlayOpen);
+  overlayRef.current = overlayOpen;
+  // 自分で呼んだ history.back() の数（その popstate ではシートを閉じない）
+  const pendingBack = useRef(0);
+  const pushSheetEntry = () => history.pushState({ [SHEET_STATE]: true }, "", location.href);
+  useEffect(() => {
+    if (isSheetEntry()) history.replaceState(null, "", location.href); // 再読み込み時の残り
+    const onPop = () => {
+      if (pendingBack.current > 0) {
+        pendingBack.current--;
+        // 取り除いている間に別のシートを開いていたら、積み直す
+        if (overlayRef.current && !isSheetEntry()) pushSheetEntry();
+        return;
+      }
+      if (!isSheetEntry()) {
+        setSheet(null);
+        setTool(null);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  const overlayWas = useRef(false);
+  useEffect(() => {
+    if (overlayOpen && !overlayWas.current) {
+      if (!isSheetEntry()) pushSheetEntry();
+    } else if (!overlayOpen && overlayWas.current) {
+      // ×・Esc・下スワイプで閉じたときは、積んだ履歴を取り除く
+      if (isSheetEntry()) {
+        pendingBack.current++;
+        history.back();
+      }
+    }
+    overlayWas.current = overlayOpen;
+  }, [overlayOpen]);
 
   const openTool = useCallback((next: Tool) => {
     setSheet(null);

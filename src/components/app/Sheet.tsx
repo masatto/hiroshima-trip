@@ -128,7 +128,7 @@ function Row({ label, badge, children }: { label: string; badge?: string; childr
       <dt className="w-[5.5rem] flex-none text-[12px] text-ink-3">
         {label}
         {badge && (
-          <span className="mt-1 block w-fit rounded-full bg-[#f3e6c9] px-1.5 py-px text-[10px] font-semibold text-[#6d5016]">{badge}</span>
+          <span className="mt-1 block w-fit rounded-full bg-[#f3e6c9] px-1.5 py-px text-[11px] font-semibold text-[#6d5016]">{badge}</span>
         )}
       </dt>
       <dd className="leading-relaxed">{children}</dd>

@@ -82,7 +82,7 @@ export default function BottomSheet({
             type="button"
             onClick={onClose}
             aria-label={t.sheet.close}
-            className={`press absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full ${
+            className={`press hit absolute right-3 top-3 z-10 flex h-9 w-9 [--hit:-4px] items-center justify-center rounded-full ${
               overPhoto ? "bg-black/35 text-white backdrop-blur" : "bg-ink-1/[0.06] text-ink-1"
             }`}
           >

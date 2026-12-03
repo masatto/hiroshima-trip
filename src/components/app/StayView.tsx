@@ -105,7 +105,7 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
                   <button
                     type="button"
                     onClick={onFerry}
-                    className="press mt-0.5 h-8 flex-none self-start rounded-full bg-ink-1 px-3 text-[12px] font-semibold text-white"
+                    className="press hit mt-0.5 h-8 flex-none self-start rounded-full bg-ink-1 px-3 text-[12px] font-semibold text-white"
                     data-testid="stay-ferry"
                   >
                     {t.ferry.all}

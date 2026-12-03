@@ -39,7 +39,7 @@ export default function GuideView({ onOpen }: { onOpen: (t: SheetTarget) => void
             role="tab"
             aria-selected={cat === c}
             onClick={() => setCat(c)}
-            className={`press relative min-h-9 flex-1 rounded-full text-[13px] font-medium ${cat === c ? "text-ink-1" : "text-ink-2"}`}
+            className={`press hit relative min-h-9 flex-1 rounded-full [--hit:-4px_0] text-[13px] font-medium ${cat === c ? "text-ink-1" : "text-ink-2"}`}
             data-testid={`guide-${c}`}
           >
             {cat === c && (
@@ -86,12 +86,12 @@ function Meta({ id }: { id: string }) {
   return (
     <span className="mt-1.5 flex flex-wrap gap-1">
       {refs.map((r) => (
-        <span key={r.day} className="font-latin rounded-full bg-ink-1 px-1.5 py-px text-[10px] font-semibold text-white" data-testid="in-schedule">
+        <span key={r.day} className="font-latin rounded-full bg-ink-1 px-1.5 py-px text-[11px] font-semibold text-white" data-testid="in-schedule">
           {t.dayShort(r.day)}
         </span>
       ))}
       {spot.winter.needsCheck && (
-        <span className="rounded-full bg-[#f3e6c9] px-1.5 py-px text-[10px] font-semibold text-[#6d5016]">{t.guide.yearEnd}</span>
+        <span className="rounded-full bg-[#f3e6c9] px-1.5 py-px text-[11px] font-semibold text-[#6d5016]">{t.guide.yearEnd}</span>
       )}
     </span>
   );

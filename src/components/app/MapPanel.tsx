@@ -269,7 +269,7 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
         <span
           key={l.ja}
           aria-hidden
-          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] tracking-[0.08em] ${
+          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10.5px] tracking-[0.08em] ${
             l.water ? "text-[#6d8f97]" : "text-ink-3"
           }`}
           style={{ left: x(l.at[1]), top: y(l.at[0]) }}
@@ -324,9 +324,9 @@ export default function MapPanel({ day, view, selected, onSelect, onOpen, classN
         <svg width="10" height="14" viewBox="0 0 10 14">
           <path d="M5 0 10 14 5 10 0 14Z" fill="currentColor" />
         </svg>
-        <span className="font-latin text-[9px] font-semibold">N</span>
+        <span className="font-latin text-[11px] font-semibold">N</span>
       </div>
-      <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[9.5px] text-ink-3" aria-hidden>
+      <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[10.5px] text-ink-3" aria-hidden>
         <span className="block h-1 border-x border-b border-ink-3" style={{ width: scaleM / mPerPx }} />
         <span className="font-latin">{scaleM >= 1000 ? `${scaleM / 1000} km` : `${scaleM} m`}</span>
       </div>

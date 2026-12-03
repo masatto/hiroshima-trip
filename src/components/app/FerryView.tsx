@@ -119,7 +119,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            className="press min-h-9 rounded-full bg-ink-1/[0.06] px-3 text-[12px] font-semibold"
+            className="press hit min-h-9 rounded-full bg-ink-1/[0.06] [--hit:-4px_0] px-3 text-[12px] font-semibold"
             data-testid={`ferry-table-toggle-${op.id}`}
           >
             {t.ferry.all} {open ? "−" : "+"}
@@ -129,7 +129,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
           href={op.timetableUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="press flex min-h-9 items-center gap-1 rounded-full border border-hair px-3 text-[12px] font-semibold"
+          className="press hit flex min-h-9 items-center gap-1 rounded-full border border-hair px-3 [--hit:-4px_0] text-[12px] font-semibold"
         >
           {t.ferry.official}
           <IconExternal className="h-3 w-3" />
@@ -138,7 +138,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
           href={op.infoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="press flex min-h-9 items-center gap-1 rounded-full border border-hair px-3 text-[12px] font-semibold"
+          className="press hit flex min-h-9 items-center gap-1 rounded-full border border-hair px-3 [--hit:-4px_0] text-[12px] font-semibold"
         >
           {t.ferry.info}
           <IconExternal className="h-3 w-3" />

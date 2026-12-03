@@ -3,12 +3,13 @@
 import { motion, useReducedMotion } from "motion/react";
 import { FERRY_DATE, FERRY_OPERATORS, ferryMinutes, ferryStatus } from "@/data/ferry";
 import { TIDE_DATE, TIDE_DAYS, tideAt } from "@/data/tide";
-import { directionsUrl, HOTEL, type PeriodId, type TripDay } from "@/data/trip";
+import { getPlace } from "@/data/places";
+import { DAYS, directionsUrl, HOTEL, SHINKANSEN, type PeriodId, type TripDay } from "@/data/trip";
 import { useApp } from "@/i18n/app";
 import { useOnline } from "@/lib/online";
-import { minToHm } from "@/lib/time";
+import { hmToMin, minToHm } from "@/lib/time";
 import type { DayWeather } from "@/lib/weather";
-import { IconArrow, IconFerry, IconHome, IconSearch, IconTide } from "./Icons";
+import { IconArrow, IconFerry, IconHome, IconSearch, IconTide, IconTram } from "./Icons";
 import { TideSpark } from "./TideView";
 import WeatherRow from "./Weather";
 
@@ -24,11 +25,14 @@ export function LivePanel({
   day,
   weather,
   nowPeriod,
+  nowMin,
   onTool,
 }: {
   day: TripDay;
   weather: DayWeather;
   nowPeriod: PeriodId | null;
+  /** 日本時間の0時からの分 */
+  nowMin: number | null;
   onTool: (t: Tool) => void;
 }) {
   const { t, tx } = useApp();
@@ -37,7 +41,17 @@ export function LivePanel({
   const idx = nowPeriod ? ORDER.indexOf(nowPeriod) : -1;
   const current = day.periods.find((p) => p.id === nowPeriod);
   const next = day.periods.find((p) => ORDER.indexOf(p.id) > idx);
-  const titles = (p?: TripDay["periods"][number]) => (p ? p.items.map((it) => tx(it.title)).join(" · ") : "");
+  // 長くならないよう2件まで（残りは件数だけ）
+  const titles = (p?: TripDay["periods"][number]) => {
+    if (!p) return "";
+    const names = p.items.slice(0, 2).map((it) => tx(it.title)).join(" · ");
+    return p.items.length > 2 ? `${names}\u00a0${t.live.more(p.items.length - 2).replace(" ", "\u00a0")}` : names;
+  };
+  // 最終日はチェックアウト後なので、ホテルではなく広島駅への経路。新幹線の発車後は出さない
+  const lastDay = day.index === DAYS.length - 1;
+  const station = getPlace("station");
+  const departed = lastDay && nowMin !== null && nowMin >= hmToMin(SHINKANSEN.back.dep);
+  const dest = lastDay && station ? { query: station.mapQuery, label: t.live.station, Icon: IconTram } : { query: HOTEL.mapQuery, label: t.live.hotel, Icon: IconHome };
 
   const item = (i: number) =>
     reduce
@@ -57,7 +71,7 @@ export function LivePanel({
       <motion.dl {...item(1)} className="mt-3 border-t border-white/10 px-4 py-3 text-[13px]" data-testid="live-now">
         {current ? (
           <div className="flex gap-3">
-            <dt className="w-10 flex-none font-semibold text-vermilion">{t.live.nowLabel}</dt>
+            <dt className="w-10 flex-none font-semibold text-vermilion-dark-bg">{t.live.nowLabel}</dt>
             <dd className="min-w-0">
               <span className="text-white/60">{t.periods[current.id]}</span> · {titles(current)}
             </dd>
@@ -75,7 +89,7 @@ export function LivePanel({
         )}
       </motion.dl>
 
-      <motion.div {...item(2)} className="grid grid-cols-2 gap-2 border-t border-white/10 p-3">
+      <motion.div {...item(2)} className={`grid gap-2 border-t border-white/10 p-3 ${departed ? "grid-cols-1" : "grid-cols-2"}`}>
         <button
           type="button"
           onClick={() => onTool({ kind: "explore" })}
@@ -85,18 +99,20 @@ export function LivePanel({
           <IconSearch className="h-[18px] w-[18px]" />
           {t.live.explore}
         </button>
-        <a
-          href={directionsUrl(HOTEL.mapQuery)}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-disabled={!online}
-          onClick={(e) => !online && e.preventDefault()}
-          className={`press flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white/10 text-[13.5px] font-semibold ${online ? "" : "opacity-40"}`}
-          data-testid="live-hotel"
-        >
-          <IconHome className="h-[18px] w-[18px]" />
-          {t.live.hotel}
-        </a>
+        {!departed && (
+          <a
+            href={directionsUrl(dest.query)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!online}
+            onClick={(e) => !online && e.preventDefault()}
+            className={`press flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white/10 text-[13.5px] font-semibold ${online ? "" : "opacity-40"}`}
+            data-testid={lastDay ? "live-station" : "live-hotel"}
+          >
+            <dest.Icon className="h-[18px] w-[18px]" />
+            {dest.label}
+          </a>
+        )}
       </motion.div>
     </section>
   );

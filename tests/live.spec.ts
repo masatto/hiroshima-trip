@@ -111,6 +111,76 @@ test("旅行後は通常表示に戻る", async ({ page }) => {
   await expect(page.getByTestId("live-panel")).toHaveCount(0);
   await expect(page.locator("header[data-live]")).toHaveCount(0);
   expect(weatherCalls).toBe(0);
+  // 「取得中」のまま残らない
+  await expect(page.getByTestId("weather")).toHaveCount(0);
+});
+
+test("最終日：ホテルではなく広島駅への経路、新幹線の発車後は出さない", async ({ page }) => {
+  await setup(page, "2026-12-30T17:00");
+  const live = page.getByTestId("live-panel");
+  await expect(live.getByTestId("live-hotel")).toHaveCount(0);
+  await expect(live.getByTestId("live-station")).toHaveAttribute("href", /maps\/dir\/\?api=1&destination=.*%E5%BA%83%E5%B3%B6%E9%A7%85/);
+  await expect(live.getByTestId("live-station")).toContainText("히로시마역으로");
+  await page.clock.fastForward("01:35:00"); // 18:35
+  await expect(live.getByTestId("live-station")).toHaveCount(0);
+  await expect(live.getByTestId("live-explore")).toBeVisible();
+});
+
+test("当日パネルの「いま／次」は2件まで（残りは件数）", async ({ page }) => {
+  await setup(page, "2026-12-29T09:00", { lang: "ja" });
+  const now = page.getByTestId("live-now");
+  await expect(now).toContainText("ほか2件");
+  await expect(now).not.toContainText("鹿のいる海辺");
+});
+
+test("シートを開いて戻る操作をすると、シートだけが閉じる", async ({ page }) => {
+  await setup(page, "2026-12-29T10:05");
+  const url = page.url();
+  await page.getByTestId("open-tide").click();
+  await expect(page.getByTestId("tool-sheet")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId("tool-sheet")).not.toBeVisible();
+  expect(page.url()).toBe(url);
+  await expect(page.getByTestId("live-panel")).toBeVisible();
+  // ×で閉じたときは履歴が残らない（次の「戻る」で余計な画面を挟まない）
+  await page.getByTestId("tab-guide").click();
+  await expect(page).toHaveURL(/#guide$/);
+  await page.getByTestId("tab-trip").click();
+  await page.getByTestId("open-ferry").click();
+  await expect(page.getByTestId("tool-sheet")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("tool-sheet")).not.toBeVisible();
+  await expect.poll(() => page.evaluate(() => !history.state?.hiroshimaSheet)).toBe(true);
+  await page.goBack();
+  await expect(page).toHaveURL(/#guide$/);
+  // 詳細シートから「地図で見る」→ 戻る1回で日程へ（シートの履歴を挟まない）
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  await page.locator('[data-item="d2-shrine"]').click();
+  await expect(page.getByTestId("detail-sheet")).toBeVisible();
+  await page.getByTestId("sheet-show-on-map").click();
+  await expect(page).toHaveURL(/#map$/);
+  await expect(page.getByTestId("detail-sheet")).not.toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByTestId("detail-sheet")).not.toBeVisible();
+  await expect(page.getByTestId("live-panel")).toBeVisible();
+});
+
+test("シートを閉じてすぐ別のシートを開いても、開いたまま。戻る操作で閉じる", async ({ page }) => {
+  await setup(page, "2026-12-29T10:05");
+  const url = page.url();
+  for (let i = 0; i < 3; i++) {
+    await page.getByTestId("open-tide").click();
+    await expect(page.getByTestId("tool-sheet")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByTestId("open-ferry").click();
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId("ferry-view")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByTestId("tool-sheet")).not.toBeVisible();
+    expect(page.url()).toBe(url);
+  }
 });
 
 test("当日：天気・いま／次・ホテルへの経路・周辺検索", async ({ page }) => {

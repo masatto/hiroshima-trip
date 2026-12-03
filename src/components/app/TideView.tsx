@@ -79,7 +79,7 @@ export default function TideView({ liveMinute }: { liveMinute: number | null }) 
         </div>
         <div className="text-right">
           <p className="text-[11.5px] text-ink-3">
-            <span className={`mr-1 rounded-full px-1.5 py-px text-[10px] font-semibold ${exact ? "bg-sea-2 text-white" : "bg-ink-1/[0.07] text-ink-2"}`}>
+            <span className={`mr-1 rounded-full px-1.5 py-px text-[11px] font-semibold ${exact ? "bg-sea-2 text-white" : "bg-ink-1/[0.07] text-ink-2"}`}>
               {exact ? t.tide.predicted : t.tide.estimate}
             </span>
             {rising ? `↑ ${t.tide.rising}` : `↓ ${t.tide.falling}`}

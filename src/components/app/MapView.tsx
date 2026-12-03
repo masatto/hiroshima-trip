@@ -41,7 +41,7 @@ export default function MapView({ day, view, selected, onView, onSelect, onOpen 
               role="tab"
               aria-selected={view === v}
               onClick={() => onView(v)}
-              className={`press relative min-h-8 rounded-full px-3 text-[12px] font-medium ${
+              className={`press hit relative min-h-8 rounded-full px-3 text-[12px] font-medium ${
                 view === v ? "bg-surface text-ink-1 shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-ink-2"
               }`}
               data-testid={`map-view-${v}`}

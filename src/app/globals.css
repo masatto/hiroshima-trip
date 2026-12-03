@@ -18,9 +18,10 @@
   --color-surface: #fbfaf7;
   --color-ink-1: #161514;
   --color-ink-2: #5f5b55;
-  --color-ink-3: #9a958d;
+  --color-ink-3: #706b64; /* 明るい背景でコントラスト 4.5 以上 */
   --color-hair: #e3dfd7;
   --color-vermilion: #c4412f;
+  --color-vermilion-dark-bg: #e8705c; /* 黒い背景の上の朱色の文字（コントラスト 6:1） */
   --color-sea-2: #2e6f7d;
   --color-hotel: #b8893b;
   --color-night: #14110f;
@@ -243,4 +244,14 @@ dialog.sheet::backdrop {
   50% {
     opacity: 0.35;
   }
+}
+
+/* 見た目の大きさは変えずに、タップできる範囲を 44px 以上に広げる */
+.hit:not(.absolute) {
+  position: relative;
+}
+.hit::after {
+  content: "";
+  position: absolute;
+  inset: var(--hit, -6px 0);
 }

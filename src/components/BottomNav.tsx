@@ -8,12 +8,14 @@ export default function BottomNav() {
   const { t } = useI18n();
   const pathname = usePathname();
   const items = [
-    { href: "/", label: t.nav.spots, icon: "📍" },
-    { href: "/questions/", label: t.nav.questions, icon: "💬" },
-    { href: "/result/", label: t.nav.result, icon: "📝" },
+    { href: "/hearing/", label: t.nav.spots, icon: "📍" },
+    { href: "/hearing/questions/", label: t.nav.questions, icon: "💬" },
+    { href: "/hearing/result/", label: t.nav.result, icon: "📝" },
   ];
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.replace(/\/?$/, "/").startsWith(href);
+  const isActive = (href: string) => {
+    const p = pathname.replace(/\/?$/, "/");
+    return href === "/hearing/" ? p === "/hearing/" : p.startsWith(href);
+  };
 
   return (
     <nav

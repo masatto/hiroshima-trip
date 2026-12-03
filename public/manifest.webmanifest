@@ -1,0 +1,16 @@
+{
+  "name": "HIROSHIMA — OUR STORY",
+  "short_name": "OUR STORY",
+  "description": "僕の故郷を、君と。 / 내 고향을, 너와 함께. 2026.12.28–12.30",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

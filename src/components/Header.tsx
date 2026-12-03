@@ -23,10 +23,14 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-beige/80 bg-ivory/95 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-2.5">
-        <Link href="/" className="min-w-0">
-          <span className="font-display block text-[15px] leading-tight text-wine min-[400px]:text-[17px]">{t.siteTitle}</span>
-          <span className="block truncate text-[11px] tracking-wide text-muted">{t.siteSubtitle}</span>
-        </Link>
+        <div className="min-w-0">
+          <Link href="/" className="block truncate text-[11px] tracking-[0.18em] text-muted" data-testid="back-to-story">
+            ← HIROSHIMA — OUR STORY
+          </Link>
+          <Link href="/hearing/" className="font-display block text-[15px] leading-tight text-wine min-[400px]:text-[17px]">
+            {t.siteTitle}
+          </Link>
+        </div>
         <div
           role="group"
           aria-label={t.langLabel}

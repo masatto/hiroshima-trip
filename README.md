@@ -1,46 +1,84 @@
-# ふたりの広島旅行 / 우리 둘의 히로시마 여행
+# HIROSHIMA — OUR STORY
 
-2026年12月28日〜30日の広島旅行（2泊3日）に向けて、行きたい場所・食べたいものを写真付きで選んでもらうヒアリングサイトです。
-回答はブラウザの localStorage に保存され、結果画面から日本語テキスト（ChatGPT / Claude Code にそのまま渡せる形式）や JSON で書き出せます。
+「僕の故郷を、君と。／내 고향을, 너와 함께.」
+2026年12月28日〜30日、ふたりで広島を旅する2泊3日のための、スクロールで読む旅のサイトです。
+以前の「行きたい場所のヒアリング」（回答データ含む）は `/hearing/` にそのまま残っています。
 
-- Next.js 15（App Router, 静的書き出し `output: "export"`）/ TypeScript / Tailwind CSS v4
-- バックエンド・DB なし（GitHub Pages / Vercel にそのまま置ける）
-- 初期表示は韓国語、ヘッダーで日本語に切り替え（設定は localStorage に保存）
-- スマートフォン（iPhone Safari）優先のレイアウト
+- Next.js 15（App Router, 静的書き出し `output: "export"`）/ TypeScript / Tailwind CSS v4 / Motion
+- バックエンド・DB・ログインなし（GitHub Pages / Vercel にそのまま置ける）
+- 初期表示は韓国語、右上で日本語に切り替え（設定は localStorage に保存。切り替えてもスクロール位置を保つ）
+- iPhone Safari 優先。セーフエリア対応、横スクロールなし、スクロールの乗っ取りなし、`prefers-reduced-motion` 対応
+- 一度開けばオフラインでも予定とホテル情報が見られる（Service Worker、本番ビルドのみ）
 
 ## 画面
 
 | パス | 内容 |
 | --- | --- |
-| `/` | 候補一覧（観光22件・グルメ12件）。カテゴリ・回答状態で絞り込み、各カードで4段階回答 |
-| `/questions/` | 追加ヒアリング（9問。選択式＋自由記述） |
-| `/result/` | 回答結果、日本語テキストのコピー、JSON エクスポート／インポート、編集、リセット |
+| `/` | ストーリー：オープニング → PROLOGUE → CHAPTER 01〜03 → 地図 → ガイド → 宿・交通 → EPILOGUE |
+| `/hearing/` | 候補一覧と4段階回答（以前のトップページ） |
+| `/hearing/questions/` | 追加ヒアリング |
+| `/hearing/result/` | 回答結果、テキストコピー、JSON 入出力 |
+| `/credits/` | 写真のクレジット一覧 |
+| `/questions/` `/result/` | 旧URL。`/hearing/…` へ移動します |
+
+### ストーリーページの構成
+
+- **オープニング**：全画面写真、タイトル、日程、カウントダウン。スクロールで写真とコピー（日韓）が入れ替わる（sticky＋自前のスクロール進捗）
+- **CHAPTER 01〜03**：日ごとに色が変わる（1日目＝紙、平和記念公園＝石の色・追悼の一文、2日目＝海→夜の濃紺、3日目＝余韻）。MORNING/NOON/AFTERNOON/EVENING/NIGHT のゆるい区切りで、分単位の時刻は書かない
+  - 各項目は **確定**（決まっていること）／**予定**（行くつもり）／**気分で**（その日次第）で区別
+- **地図**：オリジナルの SVG 概略図（市内／宮島切り替え、ALL・D1〜D3、ルートの描画アニメーション、フェリー区間、ホテル起点、地点タップで詳細、地点リスト）
+- **ガイド**：見る・味わう（料理ジャンル）・余裕があれば。横スワイプのギャラリー、タップで詳細シート（Google マップ・行き方・公式サイト）。ヒアリングで「꼭/가보고 싶어」にした場所に ♥
+- **宿・交通**：ホテル（予約ページの掲載情報）、新幹線（時刻は未定のまま）、市内の移動
+- **下のナビ**：01/02/03・地図・ガイド・宿へいつでも移動
+
+### 日付による表示の切り替え（日本時間）
+
+| 時期 | 表示 |
+| --- | --- |
+| 旅行前 | カウントダウン（D-n、前日は「いよいよ明日」） |
+| 旅行中（12/28〜30） | 今日の章・今日の地図・ホテルへのショートカット、今の時間帯に NOW、ナビに印、地図は今日を選択 |
+| 旅行後 | 「おかえり。」と振り返り |
+
+時間帯（朝・昼・夕・夜）で、線や印のアクセント色が少し変わります。
+
+**確認用**：URL に `?now=2026-12-29T19:30` のように日本時間を付けると、その日時として表示されます（左上に PREVIEW 表示。× で解除）。
 
 ## ディレクトリ構成
 
 ```
 src/
-  app/                 ページ（layout.tsx / page.tsx / questions / result）
-  components/          UI部品（Header, SpotCard, RatingButtons, FilterBar, QuestionCard, ...）
+  app/
+    page.tsx             ストーリー（トップ）
+    hearing/             ヒアリング（layout / page / questions / result）
+    credits/             写真クレジット
+    questions/ result/   旧URLのリダイレクト
+  components/
+    story/               Hero, Prologue, Chapter, TripMap, Guide, DetailSheet, Stay, Epilogue, DayNav, LangToggle, Photo, Reveal …
+    common/              ServiceWorker 登録, Redirect
+    Header.tsx など       ヒアリング用の部品
   data/
-    types.ts           データ型（Spot, Question, Rating など）
-    spots.ts           観光・グルメ候補データ（日韓の文章もここ）
-    images.ts          候補ごとの写真とクレジット
-    groups.ts          カテゴリ（広島市内・宮島・江田島・その他・グルメ）
-    questions.ts       追加ヒアリングの質問
+    trip.ts              ホテル情報・3日間のストーリー（確定/予定/気分で）・余裕があれば・ガイドの並び
+    places.ts            地図の地点（緯度経度）
+    spots.ts / images.ts 候補データと写真（srcset・クレジット）
+    questions.ts groups.ts types.ts
   i18n/
-    ja.ts / ko.ts      UI文言（ボタン、見出しなど）
-    I18nProvider.tsx   言語切り替え
+    story.ts             ストーリーの文言（日韓）
+    ja.ts / ko.ts        ヒアリングの文言
+    I18nProvider.tsx     言語切り替え
   lib/
-    answers.tsx        回答データの型・保存・読み込み・検証
-    exportText.ts      結果テキスト（日本語）と JSON の生成
-    clipboard.ts       コピー処理（iOS Safari 向けフォールバック付き）
-    storage.ts         localStorage ラッパー
-tests/                 Playwright テスト
-scripts/serve-out.mjs  静的書き出しの確認用サーバー
+    time.ts              日本時間・旅行の時期判定・?now=
+    answers.tsx exportText.ts clipboard.ts storage.ts assetPath.ts
+public/
+  sw.js manifest.webmanifest apple-touch-icon.png icon-192.png icon-512.png
+tests/
+  story.spec.ts          ストーリー（言語・日付モード・ナビ・地図・ガイド・宿・リンク・画像失敗・動きを減らす）
+  hearing.spec.ts        ヒアリング（回答・保存・結果・JSON入出力）
 ```
 
-将来の機能（日程・タイムライン・地図・ホテル・新幹線・予算・持ち物・アルバム）は `src/app/<機能名>/page.tsx` と `src/data/<機能名>.ts` を追加し、`BottomNav.tsx` にリンクを足す形で拡張できます。候補は `getSpot(id)` で参照でき、回答は `useAnswers()` から読めます。
+### 予定を変えるには
+
+`src/data/trip.ts` の `DAYS` を編集します。項目は `status`（`fixed` / `plan` / `free`）、`title`・`note`（日韓）、写真や詳細に使う `spotId`、地図の `placeId` を持ちます。
+新幹線の時刻などが決まったら、該当項目に `time: { ja: "…", ko: "…" }` を足し、`src/i18n/story.ts` の `stay.undecided` 周りを書き換えてください。
 
 ## 起動方法
 
@@ -65,8 +103,13 @@ npm test             # Playwright（事前に npm run build が必要）
 npm run check        # 上記すべて
 ```
 
-Playwright は iPhone 13 / iPhone SE 相当の画面サイズ（Chromium）で、言語切り替え・回答の選択と変更・リロード後の保持・絞り込み・結果生成とコピー・JSON 入出力・リセット・横スクロールの有無・画像の読み込みを確認します。
-初回は `npx playwright install chromium` でブラウザを入れてください。
+Playwright のプロジェクト：
+
+- `iphone` / `iphone-se`（Chromium・スマホ画面）：ストーリーとヒアリングの全テスト
+- `webkit-iphone`（WebKit＝iOS Safari と同じエンジン）と `desktop`（1280px）：ストーリーのテスト
+
+外部の写真（Wikimedia）はテスト内で差し替えるので、オフラインでも安定して動きます。
+初回は `npx playwright install chromium webkit`（WebKit は Linux なら `npx playwright install-deps webkit` も）でブラウザを入れてください。
 
 ## 公開方法
 
@@ -125,7 +168,7 @@ jobs:
 
 3. main に push すると公開されます（`<ユーザー名>.github.io` リポジトリやカスタムドメインの場合は `NEXT_PUBLIC_BASE_PATH` は不要）
 
-> 回答は各端末のブラウザに保存されます。彼女の回答を受け取るには、結果画面の「日本語テキストでコピー」か「JSONをダウンロード／コピー」で送ってもらい、こちらの端末で「JSONを読み込む」を使ってください。
+> 回答は各端末のブラウザに保存されます。相手の回答を受け取るには、結果画面の「日本語テキストでコピー」か「JSONをダウンロード／コピー」で送ってもらい、こちらの端末で「JSONを読み込む」を使ってください。
 
 ## 候補の追加方法
 
@@ -185,9 +228,11 @@ jobs:
 
 - 年末の営業状況は 2026年11月時点で確認できた範囲で記載し、未確認のものは「要確認」と表示しています。出発前に公式情報を確認してください。
   - 確認済みの例：平和記念資料館は12/30・31休館、広島城天守は2026年3月22日に閉城、大和ミュージアムは2026年4月にリニューアルオープン、ひろしまドリミネーション2026は12/4〜2027/1/24（17:30〜22:30）
-- 写真は Wikimedia Commons の画像（CC BY / CC BY-SA / CC0 / パブリックドメイン）を、Commons API が返した幅960pxのサムネイルURLで直接参照しています（Wikimedia はクレジット付きの直接参照を認めています）。各カードに撮影者・ライセンス・出典へのリンクを表示しています。
+- 写真は Wikimedia Commons の画像（CC BY / CC BY-SA / CC0 / パブリックドメイン）を、Commons API が返したサムネイルURL（幅960px・1280px を srcset で使い分け）で直接参照しています（Wikimedia はクレジット付きの直接参照を認めています）。各カードに撮影者・ライセンス・出典へのリンクを表示しています。
   - 自由に使える適切な写真が見つからなかった候補（オリーブファクトリー、揚げもみじ、コウネ、がんす）は絵文字のプレースホルダーです。自分で撮った写真に差し替えるのがおすすめです。
   - 「宇品の牡蠣小屋」は宮島で殻付き牡蠣を焼いている写真で代用しています。
+- ホテルの名称・住所・チェックイン/アウト時刻は楽天トラベルの予約ページの掲載内容です（プランにより異なる場合あり）。チェックイン前の荷物預かりは未確認のため「要確認」と表示しています。予約番号などの個人情報はサイトに含めていません。
+- 地図は位置関係を示す概略図です。川や道は簡略化しており、ルートも概略です。実際の道順は各地点の「行き方」（Google マップ）で確認してください。
 - 回答データの形式（JSON）:
 
 ```json

@@ -14,6 +14,12 @@ export type SpotImage = {
   license: string;
   /** 出典ページ（Wikimedia Commons のファイルページ） */
   sourceUrl: string;
+  /** 幅違いのサムネイル（Commons API が返したURL）。srcset に使う */
+  srcSet?: { w: number; url: string }[];
+  /** 元画像の縦横比（幅/高さ） */
+  ratio?: number;
+  /** トリミング位置（CSS object-position） */
+  focus?: string;
 };
 
 export type Spot = {

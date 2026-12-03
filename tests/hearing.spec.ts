@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
     externalImages.push(route.request().url());
     return route.fulfill({ status: 200, contentType: "image/png", body: PIXEL });
   });
-  await page.goto("/");
+  await page.goto("/hearing/");
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -79,11 +79,11 @@ test("リロード後も回答が保持される", async ({ page }) => {
   await page.locator('[data-question-id="pace"] [data-option="balanced"]').click();
   await page.getByTestId("q-text-other").fill("야경 보고 싶어");
 
-  await page.goto("/");
+  await page.goto("/hearing/");
   await page.reload();
   await expect(card(page, "itsukushima")).toHaveAttribute("data-rating", "must");
   await expect(card(page, "okonomiyaki")).toHaveAttribute("data-rating", "want");
-  await page.goto("/questions/");
+  await page.goto("/hearing/questions/");
   await expect(page.locator('[data-question-id="pace"] [data-option="balanced"]')).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("q-text-other")).toHaveValue("야경 보고 싶어");
 });
@@ -121,11 +121,11 @@ test("回答結果が生成され、日本語テキストとしてコピーで�
   await card(page, "onomichi").locator('[data-rating="maybe"]').click();
   await card(page, "kaki-goya").locator('[data-rating="must"]').click();
   await card(page, "kure").locator('[data-rating="no"]').click();
-  await page.goto("/questions/");
+  await page.goto("/hearing/questions/");
   await page.locator('[data-question-id="boat"] [data-option="seasick"]').click();
   await page.locator('[data-question-id="cantEat"] [data-option="spicy"]').click();
 
-  await page.goto("/result/");
+  await page.goto("/hearing/result/");
   await expect(page.getByTestId("result-must")).toContainText("이쓰쿠시마 신사");
   await expect(page.getByTestId("result-want")).toContainText("오리즈루 타워");
   await expect(page.getByTestId("result-maybe")).toContainText("오노미치");
@@ -147,7 +147,7 @@ test("回答結果が生成され、日本語テキストとしてコピーで�
 test("JSONのエクスポートとインポート（ファイル・貼り付け）ができる", async ({ page }) => {
   await card(page, "deer").locator('[data-rating="must"]').click();
   await card(page, "gansu").locator('[data-rating="no"]').click();
-  await page.goto("/result/");
+  await page.goto("/hearing/result/");
 
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-json").click()]);
   expect(download.suggestedFilename()).toMatch(/^hiroshima-trip-answers-.*\.json$/);
@@ -179,21 +179,21 @@ test("JSONのエクスポートとインポート（ファイル・貼り付け�
   await expect(page.getByTestId("result-want")).toContainText("평화기념공원");
   await expect(page.getByTestId("unanswered-count")).toContainText("33");
 
-  await page.goto("/");
+  await page.goto("/hearing/");
   await expect(card(page, "peace-park")).toHaveAttribute("data-rating", "want");
 });
 
 test("横スクロールやレイアウト崩れがない", async ({ page }) => {
   for (const lang of ["ko", "ja"] as const) {
     await page.getByRole("button", { name: lang === "ko" ? "한국어" : "日本語" }).click();
-    for (const path of ["/", "/questions/", "/result/"]) {
+    for (const path of ["/hearing/", "/hearing/questions/", "/hearing/result/"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       await expectNoHorizontalScroll(page);
     }
   }
   // 全カードがビューポート幅に収まっている
-  await page.goto("/");
+  await page.goto("/hearing/");
   const vw = page.viewportSize()!.width;
   const overflow = await page.getByTestId("spot-card").evaluateAll(
     (els, w) => els.filter((e) => e.getBoundingClientRect().right > w + 0.5).length,

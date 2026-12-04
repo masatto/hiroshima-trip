@@ -73,7 +73,7 @@ export default function Home() {
   // 旅行当日はブラウザのバーの色も暗く
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", todayDay ? "#14110f" : "#f4f2ed");
+    if (m) m.setAttribute("content", todayDay ? "#3b2b30" : "#faf5ee");
   }, [todayDay]);
 
   // 旅行中は今日を選んでおく

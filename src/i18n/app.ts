@@ -7,7 +7,7 @@ import { useI18n } from "./I18nProvider";
  * 方針：事実だけを短く。韓国語は旅行ガイドの簡潔な表現（명사형・~요 を最小限）。
  */
 const ja = {
-  title: "HIROSHIMA 2026",
+  title: "Hiroshima, with you.",
   dates: "12.28 月 — 12.30 水",
   nights: "2泊3日",
   lang: "言語",
@@ -17,6 +17,12 @@ const ja = {
     fixed: "確定している予定",
     toStay: "宿・交通をすべて見る",
     liveNote: "旅行期間中（12/28〜30）は、このページが当日の予定（LIVE）に切り替わります。",
+    chapters: "3つのチャプター",
+    letterHint: "君への手紙。タップして開いてね",
+    letterOpen: "手紙を開く",
+    letterClose: "閉じる",
+    memories: "二人の写真",
+    revisit: "旅の記録を見返す",
   },
   phase: {
     before: "出発まで",
@@ -226,7 +232,7 @@ const ja = {
 export type AppDict = typeof ja;
 
 const ko: AppDict = {
-  title: "HIROSHIMA 2026",
+  title: "Hiroshima, with you.",
   dates: "12.28 월 — 12.30 수",
   nights: "2박 3일",
   lang: "언어",
@@ -236,6 +242,12 @@ const ko: AppDict = {
     fixed: "확정된 일정",
     toStay: "숙소·교통 전체 보기",
     liveNote: "여행 기간(12/28~30)에는 이 페이지가 그날의 일정(LIVE)으로 바뀌어요.",
+    chapters: "세 개의 챕터",
+    letterHint: "너에게 쓴 편지. 눌러서 열어 봐",
+    letterOpen: "편지 열기",
+    letterClose: "닫기",
+    memories: "우리 사진",
+    revisit: "여행 기록 다시 보기",
   },
   phase: {
     before: "출발까지",

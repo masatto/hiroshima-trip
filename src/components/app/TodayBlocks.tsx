@@ -1,5 +1,6 @@
 "use client";
 
+import { DAILY_MESSAGES } from "@/data/romance";
 import { motion, useReducedMotion } from "motion/react";
 import { FERRY_DATE, FERRY_OPERATORS, ferryMinutes, ferryStatus } from "@/data/ferry";
 import { TIDE_DATE, TIDE_DAYS, tideAt } from "@/data/tide";
@@ -64,7 +65,16 @@ export function LivePanel({
 
   return (
     <section className="mx-4 mt-3 overflow-hidden rounded-[22px] bg-night text-white sm:mx-0" data-testid="live-panel" aria-label={t.live.badge}>
-      <motion.div {...item(0)} className="px-4 pt-4">
+      {/* 日替わりのひとこと（1〜2行。実用情報を押し下げすぎないよう小さく） */}
+      {DAILY_MESSAGES[day.date] && (
+        <motion.p {...item(0)} className="flex items-start gap-1.5 px-4 pt-3 text-[12.5px] leading-snug text-rose-dark-bg" data-testid="daily-message">
+          <span className="heart-beat flex-none" aria-hidden>
+            ♡
+          </span>
+          {tx(DAILY_MESSAGES[day.date])}
+        </motion.p>
+      )}
+      <motion.div {...item(0)} className={`px-4 ${DAILY_MESSAGES[day.date] ? "pt-2.5" : "pt-4"}`}>
         <WeatherRow w={weather} tone="dark" />
       </motion.div>
 

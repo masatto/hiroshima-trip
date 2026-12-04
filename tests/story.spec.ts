@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * HIROSHIMA 2026（トップのトラベルアプリ）のテスト。
+ * Hiroshima, with you.（トップのトラベルアプリ・Romantic Edition）のテスト。
  * 時刻は ?now=YYYY-MM-DDTHH:mm（日本時間）で固定して、旅行前・旅行中・旅行後の表示を確認する。
  */
 
@@ -47,7 +47,7 @@ const dock = (page: Page) => page.getByTestId("dock");
 
 test("タイトルと日程、韓国語が初期表示、日本語に切り替えて保存", async ({ page }) => {
   await open(page);
-  await expect(page.locator("header").getByRole("heading", { level: 1 })).toHaveText("HIROSHIMA 2026");
+  await expect(page.locator("header").getByRole("heading", { level: 1 })).toHaveText("Hiroshima, with you.");
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
   await expect(page.locator("#day-title-1")).toContainText("히로시마 시내·평화기념공원");
 
@@ -59,17 +59,76 @@ test("タイトルと日程、韓国語が初期表示、日本語に切り替�
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
 });
 
-test("ポエム調・ロマンチックな表現が残っていない", async ({ page }) => {
+test("Chapter：日程の各日に Chapter とメッセージ、追悼の場所には恋愛の演出を出さない", async ({ page }) => {
   await open(page);
-  for (const lang of ["ko", "ja"] as const) {
-    if (lang === "ja") await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
-    for (const tab of ["home", "trip", "map", "guide", "stay"]) {
-      await page.getByTestId(`tab-${tab}`).click();
-      const text = await page.locator("body").innerText();
-      for (const ng of ["Our Story", "OUR STORY", "PROLOGUE", "OUR RULES", "CHAPTER", "END OF DAY", "君と", "너와 함께", "ふたりの地図", "우리 둘의", "海を渡って", "바다를 건너"])
-        expect(text, `${lang}/${tab}: ${ng}`).not.toContain(ng);
-    }
+  await expect(page.getByTestId("trip-day-1").getByTestId("chapter-title")).toHaveText("Where my story began.");
+  await expect(page.getByTestId("trip-day-1").getByTestId("chapter-message")).toContainText("내가 자란 곳을 너에게 보여주는 날.");
+  await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
+  await expect(page.getByTestId("trip-day-1").getByTestId("chapter-message")).toContainText("僕が育った街を君に見せる日。");
+  // 1日目（原爆ドーム・平和記念公園・資料館）には手書きのひとことを付けない
+  await expect(page.getByTestId("trip-day-1").getByTestId("item-love-note")).toHaveCount(0);
+  for (const id of ["d1-dome", "d1-park", "d1-museum"]) {
+    const text = await page.locator(`[data-item="${id}"]`).first().innerText();
+    for (const ng of ["♡", "♥", "君と", "二人"]) expect(text, `${id}: ${ng}`).not.toContain(ng);
   }
+  await page.getByTestId("day-2").click();
+  await expect(page.getByTestId("trip-day-2").getByTestId("chapter-title")).toHaveText("A day with you.");
+  await expect(page.getByTestId("trip-day-2").getByTestId("item-love-note").first()).toContainText("ここで一緒に写真撮ろうね");
+  await page.getByTestId("day-3").click();
+  await expect(page.getByTestId("trip-day-3").getByTestId("chapter-title")).toHaveText("One more memory.");
+});
+
+test("ラブレター：封筒をタップすると開き、選んだ言語で表示、閉じられる", async ({ page }) => {
+  await open(page, "2026-12-03T12:00", "");
+  const env = page.getByTestId("letter-envelope");
+  await env.scrollIntoViewIfNeeded();
+  await expect(env).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByTestId("letter-body")).toHaveCount(0);
+  await env.click();
+  await expect(env).toHaveAttribute("aria-expanded", "true");
+  const body = page.getByTestId("letter-body");
+  await expect(body).toBeVisible();
+  await expect(body).toContainText("사랑해 ♡");
+  await expect(body).toContainText("내가 자란 곳을 너에게 보여줄 수 있어서");
+  await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
+  await expect(body).toContainText("愛してる ♡");
+  await expect(body).not.toContainText("사랑해");
+  await page.getByTestId("letter-close").click();
+  await expect(page.getByTestId("letter-body")).toHaveCount(0);
+  await expect(env).toHaveAttribute("aria-expanded", "false");
+  await noHorizontalScroll(page);
+});
+
+test("Home：旅行後はエンディング、写真がないうちは思い出の写真欄を出さない", async ({ page }) => {
+  await open(page, "2026-12-03T12:00", "");
+  await expect(page.getByTestId("home-ending")).toHaveCount(0);
+  await expect(page.getByTestId("home-message")).toContainText("어디를 가느냐보다");
+  await open(page, "2027-01-05T10:00", "");
+  await expect(page.getByTestId("home-ending")).toContainText("Until our next adventure.");
+  await expect(page.getByTestId("home-ending")).toContainText("다음에는 우리 어디로 갈까?");
+  await expect(page.getByTestId("home-memories")).toHaveCount(0);
+  // 旅行後も日程・確定済みの予定は見られる
+  await expect(page.getByTestId("home-fixed")).toContainText("09:29 → 10:55");
+  await page.getByTestId("home-day-3").click();
+  await expect(page.getByTestId("trip-day-3")).toBeVisible();
+});
+
+test("LIVE：日本時間の日付ごとのひとことが先頭に出る", async ({ page }) => {
+  const cases = [
+    ["2026-12-28T10:00", "드디어 우리 여행 시작이다", "いよいよ二人の旅の始まり。"],
+    ["2026-12-29T10:00", "오늘도 너와 예쁜 추억을 만들자.", "今日も君と素敵な思い出を作ろう。"],
+    ["2026-12-30T10:00", "여행은 끝나도 우리의 추억은 계속될 거야.", "旅行は終わっても、二人の思い出は続いていく。"],
+  ];
+  for (const [now, ko, ja] of cases) {
+    await open(page, now, "");
+    await expect(page.getByTestId("daily-message")).toHaveCount(1);
+    await expect(page.getByTestId("daily-message")).toContainText(ko);
+    await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
+    await expect(page.getByTestId("daily-message")).toContainText(ja);
+  }
+  // 旅行前の日程ページには出さない
+  await open(page);
+  await expect(page.getByTestId("daily-message")).toHaveCount(0);
 });
 
 test("日付をタップして予定を切り替えられる", async ({ page }) => {
@@ -157,7 +216,7 @@ test("Home：初回はHome、タイトル・日付・カウントダウン・3�
   const home = page.getByTestId("home");
   await expect(home).toBeVisible();
   await expect(page.getByTestId("tab-home")).toHaveAttribute("aria-current", "page");
-  await expect(home.getByRole("heading", { level: 1 })).toContainText("HIROSHIMA");
+  await expect(home.getByRole("heading", { level: 1 })).toContainText("with you.");
   await expect(page.getByTestId("home-countdown")).toContainText("D-25");
   await expect(page.getByTestId("home-fixed")).toContainText("09:29 → 10:55");
   await expect(page.getByTestId("home-fixed")).toContainText("18:29 → 19:56");
@@ -286,5 +345,9 @@ test.describe("動きを減らす設定", () => {
     await expect(page.getByTestId("trip-day-3")).toBeVisible();
     await page.getByTestId("tab-map").click();
     await expect(page.getByTestId("trip-map")).toHaveAttribute("data-day", "3");
+    await page.getByTestId("tab-home").click();
+    await page.getByTestId("letter-envelope").click();
+    await expect(page.getByTestId("letter-body")).toBeVisible();
+    await expect(page.locator(".float-heart")).toHaveCount(0);
   });
 });

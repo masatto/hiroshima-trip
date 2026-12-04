@@ -14,13 +14,13 @@ export default function AppHeader({
   phase: TripPhase | null;
   preview: Date | null;
   onLang: (l: Lang) => void;
-  /** Home のメインビジュアルの上に重ねる（タイトル・日数は写真の上に大きく出すので省略） */
+  /** Home のタイトルの上に重ねる（タイトル・日数は Home に大きく出すので省略） */
   overlay?: boolean;
 }) {
   const { t, lang } = useApp();
   // 旅行当日はバーが暗くなり「LIVE」表示に切り替わる
   const isLive = phase?.kind === "during";
-  const live = isLive || overlay; // 暗い背景（文字は白）
+  const live = isLive && !overlay; // 暗い背景（文字は白）
 
   let badge: { big: string; small: string } | null = null;
   if (phase?.kind === "before")
@@ -36,7 +36,7 @@ export default function AppHeader({
     <header
       className={`top-0 z-30 border-b pt-[env(safe-area-inset-top)] transition-colors duration-500 ${
         overlay
-          ? "absolute inset-x-0 border-b-0 text-white"
+          ? "absolute inset-x-0 border-b-0 text-ink-1"
           : isLive
             ? "sticky border-white/10 bg-night text-white"
             : "bar sticky border-hair/70"
@@ -46,7 +46,7 @@ export default function AppHeader({
     >
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:px-6">
         <div className={`min-w-0 flex-1 ${overlay ? "invisible" : ""}`} aria-hidden={overlay || undefined}>
-          <h1 className="font-latin text-[17px] font-semibold leading-none tracking-[-0.01em]">
+          <h1 className="f-serif text-[21px] font-semibold italic leading-none">
             {t.title}
           </h1>
           <p
@@ -79,7 +79,7 @@ export default function AppHeader({
         <div
           role="group"
           aria-label={t.lang}
-          className={`flex rounded-full p-0.5 text-[11px] font-semibold ${overlay ? "bg-black/30 backdrop-blur" : live ? "bg-white/10" : "bg-ink-1/[0.06]"}`}
+          className={`flex rounded-full p-0.5 text-[11px] font-semibold ${overlay ? "bg-white/75 shadow-[0_1px_3px_rgba(59,43,48,.08)] backdrop-blur" : live ? "bg-white/10" : "bg-ink-1/[0.06]"}`}
           data-testid="lang-toggle"
         >
           {(

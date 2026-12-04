@@ -25,7 +25,7 @@ test("sw.js：バージョンと保存するファイル一覧がビルド時に
 
 test("manifest：ホーム画面用の名前・アイコン・相対パス", async ({ request }) => {
   const m = await (await request.get("/manifest.webmanifest")).json();
-  expect(m.name).toBe("HIROSHIMA 2026");
+  expect(m.name).toBe("Hiroshima, with you.");
   expect(m.display).toBe("standalone");
   expect(m.start_url).toBe("./");
   expect(m.icons.map((i: { sizes: string }) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));

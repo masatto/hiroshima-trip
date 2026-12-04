@@ -1,12 +1,12 @@
 {
-  "name": "HIROSHIMA 2026",
-  "short_name": "HIROSHIMA",
-  "description": "広島旅行 2026.12.28–12.30｜日程・地図・潮位・フェリー",
+  "name": "Hiroshima, with you.",
+  "short_name": "with you",
+  "description": "君と一緒に旅する広島 · 너와 함께하는 히로시마｜2026.12.28–12.30 日程・地図・潮位・フェリー",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#161514",
-  "theme_color": "#f4f2ed",
+  "background_color": "#3b2b30",
+  "theme_color": "#faf5ee",
   "lang": "ko",
   "icons": [
     {

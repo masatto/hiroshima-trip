@@ -14,17 +14,23 @@
   --color-amber-note: #f7ecd6;
 
   /* ── HIROSHIMA 2026（トラベルアプリ） ── */
-  --color-canvas: #f4f2ed;
-  --color-surface: #fbfaf7;
-  --color-ink-1: #161514;
+  --color-canvas: #faf5ee; /* アイボリー */
+  --color-surface: #ffffff;
+  --color-ink-1: #292523;
   --color-ink-2: #5f5b55;
   --color-ink-3: #706b64; /* 明るい背景でコントラスト 4.5 以上 */
-  --color-hair: #e3dfd7;
+  --color-hair: #ebe3d9;
   --color-vermilion: #c4412f;
-  --color-vermilion-dark-bg: #e8705c; /* 黒い背景の上の朱色の文字（コントラスト 6:1） */
+  --color-vermilion-dark-bg: #f2a08c; /* 暗い背景（#3b2b30）の上の朱色の文字（コントラスト 6:1 以上） */
   --color-sea-2: #2e6f7d;
   --color-hotel: #b8893b;
-  --color-night: #14110f;
+  --color-night: #3b2b30; /* ローズブラウンの暗い背景 */
+  /* Romantic Edition のアクセント（装飾・大きな文字に使う。小さな文字は rose-text） */
+  --color-rose: #a76d76;
+  --color-rose-text: #8e5561; /* アイボリーの上で 5.3:1 */
+  --color-rose-dark-bg: #e7b9c1; /* 暗い背景の上で 7.7:1 */
+  --color-blush: #f5e8e6;
+  --color-envelope: #d9b3b5;
   --color-paper: #f5efe6;
   --color-graphite: #4d4741;
   --color-fog: #8c8177;
@@ -67,6 +73,62 @@ html[lang="ja"] body {
 }
 html[lang="ko"] .font-display {
   font-family: var(--font-display-ko), var(--font-display-ja), "AppleMyungjo", serif;
+}
+
+/* ── Romantic Edition の書体 ── */
+/* 英字の見出し（セリフ体） */
+.f-serif {
+  font-family: var(--font-cormorant), "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+/* 手書き風の英字 */
+.f-script {
+  font-family: var(--font-dscript), "Snell Roundhand", cursive;
+}
+/* 手書き風のひとこと（日本語・韓国語） */
+.f-hand {
+  font-family: var(--font-hand-ja), var(--font-dscript), "Hiragino Maru Gothic ProN", sans-serif;
+}
+html[lang="ko"] .f-hand {
+  font-family: var(--font-hand-ko), var(--font-dscript), "Apple SD Gothic Neo", sans-serif;
+  font-size: 1.12em; /* Gaegu は小さく見えるので少し大きく */
+}
+
+/* 便箋：アイボリー（ほんのり色むら） */
+.letter-paper {
+  background-color: #fffdf8;
+  background-image: radial-gradient(140% 90% at 0% 0%, rgba(245, 232, 230, 0.7), transparent 60%),
+    radial-gradient(120% 80% at 100% 100%, rgba(240, 228, 214, 0.6), transparent 55%);
+  border: 1px solid rgba(167, 109, 118, 0.14);
+}
+/* ポラロイド */
+.polaroid {
+  background: #fff;
+  padding: 10px 10px 0;
+  box-shadow: 0 1px 2px rgba(59, 43, 48, 0.08), 0 22px 40px -22px rgba(59, 43, 48, 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 小さなハートが一度だけ鼓動 */
+  .heart-beat {
+    display: inline-block;
+    animation: heart-beat 1.4s ease-out 0.4s 2 both;
+  }
+  /* 封筒を開けたとき、ハートが一度だけふわっと上がって消える */
+  .float-heart {
+    opacity: 0;
+    animation: float-heart 1.6s ease-out both;
+  }
+}
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.25); }
+  40% { transform: scale(1); }
+  55% { transform: scale(1.15); }
+}
+@keyframes float-heart {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-90px) scale(1.05); }
 }
 
 /* iOS のフォーム要素ズーム防止（16px 未満だと拡大される） */
@@ -115,12 +177,12 @@ select {
 
 /* 半透明のバー（ヘッダー・ドック） */
 .bar {
-  background: rgba(244, 242, 237, 0.82);
+  background: rgba(250, 245, 238, 0.85);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   backdrop-filter: blur(20px) saturate(1.6);
 }
 .dock {
-  background: rgba(22, 21, 20, 0.95);
+  background: rgba(59, 43, 48, 0.96);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
   backdrop-filter: blur(24px) saturate(1.5);
 }

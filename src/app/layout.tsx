@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Cormorant_Garamond, Dancing_Script, Gaegu, Inter, Klee_One } from "next/font/google";
 import ServiceWorker from "@/components/common/ServiceWorker";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { AnswersProvider } from "@/lib/answers";
@@ -14,12 +14,40 @@ const latin = Inter({
   display: "swap",
 });
 
+// Romantic Edition：英字の見出し（セリフ体）、手書き風の英字（封筒・Made for you）、
+// 手書き風のひとこと（日本語 Klee One／韓国語 Gaegu。使う画面でだけ読み込まれる）。本文は端末のシステムフォントのまま
+const serif = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+const script = Dancing_Script({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-dscript",
+  display: "swap",
+});
+const handJa = Klee_One({
+  weight: ["600"],
+  variable: "--font-hand-ja",
+  display: "swap",
+  preload: false,
+});
+const handKo = Gaegu({
+  weight: ["400", "700"],
+  variable: "--font-hand-ko",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
-  title: "HIROSHIMA 2026",
-  description: "広島旅行 2026.12.28–12.30｜日程・地図・ガイド・宿",
+  title: "Hiroshima, with you.",
+  description: "君と一緒に旅する広島 · 너와 함께하는 히로시마｜2026.12.28–12.30 日程・地図・ガイド・宿",
   robots: { index: false, follow: false },
   manifest: assetPath("/manifest.webmanifest"),
-  appleWebApp: { capable: true, title: "HIROSHIMA 2026", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "with you", statusBarStyle: "default" },
   icons: { apple: assetPath("/apple-touch-icon.png") },
 };
 
@@ -27,7 +55,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f2ed",
+  themeColor: "#faf5ee",
 };
 
 // 保存済みの言語を描画前に <html lang> へ反映（フォントのちらつき防止）
@@ -37,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="ko"
-      className={latin.variable}
+      className={`${latin.variable} ${serif.variable} ${script.variable} ${handJa.variable} ${handKo.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -12,6 +12,13 @@ import type { SheetTarget } from "./Sheet";
 
 type Cat = "see" | "eat" | "extra";
 
+/** 英字の小見出し（装飾。意味は上のタブの日本語・韓国語と同じ） */
+const GUIDE_HEADINGS: Record<Cat, string> = {
+  see: "Places to see, together.",
+  eat: "Things to taste, together.",
+  extra: "If we have time.",
+};
+
 /**
  * 観光・グルメ。日程に入っている場所は「n日目」の印だけ出し、説明は詳細シートに集約する。
  * ヒアリングで「興味なし」にした場所はここに出さない。
@@ -53,7 +60,10 @@ export default function GuideView({ onOpen }: { onOpen: (t: SheetTarget) => void
           </button>
         ))}
       </div>
-      {cat === "eat" && <p className="mt-3 text-[12px] text-ink-2">{t.guide.eatNote}</p>}
+      <p className="f-serif mt-4 text-[22px] italic leading-tight text-ink-1" data-testid="guide-heading">
+        {GUIDE_HEADINGS[cat]}
+      </p>
+      {cat === "eat" && <p className="mt-1 text-[12px] text-ink-2">{t.guide.eatNote}</p>}
 
       <motion.div
         key={cat}

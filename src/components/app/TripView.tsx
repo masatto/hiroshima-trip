@@ -16,6 +16,8 @@ import { LivePanel, MiyajimaTiles, type Tool } from "./TodayBlocks";
 import WeatherRow from "./Weather";
 import type { DayWeather } from "@/lib/weather";
 import { FERRY_DATE } from "@/data/ferry";
+import { CHAPTERS, ITEM_NOTES, SOLEMN_ITEMS } from "@/data/romance";
+import { motion, useReducedMotion } from "motion/react";
 
 type Props = {
   day: TripDay;
@@ -43,6 +45,12 @@ export default function TripView({
   const { t, tx } = useApp();
   const numbers = stopNumbers(day);
   const n = day.index + 1;
+  const chapter = CHAPTERS[day.index];
+  const reduce = useReducedMotion();
+  // Chapter の見出しはふわっと表示（動きを減らす設定ではそのまま）
+  const reveal = reduce
+    ? {}
+    : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] as const } };
 
   return (
     <div data-testid={`trip-day-${n}`}>
@@ -59,8 +67,18 @@ export default function TripView({
             credit
             creditTop
           />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_45%,rgba(0,0,0,.55)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(40,24,30,.62)_100%)]" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
+            {chapter && (
+              <motion.p
+                key={`chapter-${n}`}
+                {...reveal}
+                className="f-serif mb-1.5 text-[19px] font-medium italic leading-tight text-white"
+                data-testid="chapter-title"
+              >
+                {chapter.title}
+              </motion.p>
+            )}
             <p className="font-latin flex items-center text-[11px] font-semibold tracking-[0.14em] text-white/80">
               {isToday && (
                 <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[10.5px] tracking-[0.12em] text-white" data-testid="live-badge">
@@ -68,6 +86,7 @@ export default function TripView({
                   {t.live.badge}
                 </span>
               )}
+              <span className="mr-1.5">CHAPTER {String(n).padStart(2, "0")} ·</span>
               {t.dayShort(n)}
               {isToday && <span className="ml-1.5 font-medium tracking-normal text-white/60">/ 3 · {t.today}</span>}
             </p>
@@ -87,6 +106,15 @@ export default function TripView({
             </h2>
           </div>
         </div>
+        {/* Chapter のひとこと（旅行当日は LIVE パネルを優先して省略） */}
+        {chapter && !isToday && (
+          <motion.p {...reveal} key={`chapter-msg-${n}`} className="mt-2.5 flex items-start gap-2 px-1 text-[13px] leading-relaxed text-ink-2" data-testid="chapter-message">
+            <span className="mt-[3px] text-[11px] text-rose" aria-hidden>
+              ♡
+            </span>
+            {tx(chapter.message)}
+          </motion.p>
+        )}
       </section>
 
       {/* 旅行当日は「今日」のパネル、それ以外は天気だけ */}
@@ -221,6 +249,11 @@ function Item({
         {item.note && (
           <span className="mt-0.5 block text-[12.5px] leading-relaxed text-ink-2">
             {tx(item.note)}
+          </span>
+        )}
+        {ITEM_NOTES[item.id] && !SOLEMN_ITEMS.has(item.id) && (
+          <span className="f-hand mt-1 block text-[13.5px] leading-snug text-rose-text" data-testid="item-love-note">
+            {tx(ITEM_NOTES[item.id])}
           </span>
         )}
       </span>

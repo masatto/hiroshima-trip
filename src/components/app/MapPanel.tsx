@@ -441,7 +441,7 @@ export default function MapPanel({
         <span
           key={l.ja}
           aria-hidden
-          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10.5px] tracking-[0.08em] ${
+          className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[11.5px] tracking-[0.08em] ${
             l.water ? "text-[#6d8f97]" : "text-ink-3"
           }`}
           style={{ left: x(l.at[1]), top: y(l.at[0]) }}
@@ -470,7 +470,7 @@ export default function MapPanel({
             data-testid={`pin-${pl.id}`}
           >
             <span
-              className={`font-latin flex items-center justify-center rounded-full text-[11px] font-semibold transition-transform duration-200 ${
+              className={`font-latin flex items-center justify-center rounded-full text-[12px] font-semibold transition-transform duration-200 ${
                 minor
                   ? "h-2.5 w-2.5 bg-vermilion ring-2 ring-[#ebe7df]"
                   : "h-[22px] w-[22px] ring-2 ring-[#fbfaf7]"
@@ -482,7 +482,7 @@ export default function MapPanel({
             </span>
             {edge && (
               <span
-                className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-surface/90 px-2 py-0.5 text-[10.5px] font-medium text-ink-2 ${
+                className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-surface/90 px-2 py-0.5 text-[11.5px] font-medium text-ink-2 ${
                   px > size.w / 2 ? "right-full" : "left-full"
                 }`}
               >
@@ -506,10 +506,10 @@ export default function MapPanel({
             <svg width="10" height="14" viewBox="0 0 10 14">
               <path d="M5 0 10 14 5 10 0 14Z" fill="currentColor" />
             </svg>
-            <span className="font-latin text-[11px] font-semibold">N</span>
+            <span className="font-latin text-[12px] font-semibold">N</span>
           </div>
           <div
-            className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[10.5px] text-ink-3"
+            className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-0.5 text-[11.5px] text-ink-3"
             aria-hidden
           >
             <span
@@ -523,7 +523,7 @@ export default function MapPanel({
         </>
       )}
       {showNote && view === "miyajima" && (
-        <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/85 px-2.5 py-1 text-[10.5px] text-ink-2">
+        <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/85 px-2.5 py-1 text-[11.5px] text-ink-2">
           ↗ {t.map.toCity}
         </p>
       )}

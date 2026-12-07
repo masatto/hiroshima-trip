@@ -63,6 +63,14 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
   const [toast, setToast] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [showLegs, setShowLegs] = useState(false);
+  // 「線は実際の道順ではない」の注記は、線を出した直後だけ表示（地図上のピン・名前に重ならないよう数秒で消す）
+  const [legNote, setLegNote] = useState(false);
+  useEffect(() => {
+    setLegNote(showLegs);
+    if (!showLegs) return;
+    const id = window.setTimeout(() => setLegNote(false), 4500);
+    return () => window.clearTimeout(id);
+  }, [showLegs]);
   const [listOpen, setListOpen] = useState(false);
   const [basemap, setBasemap] = useState<Basemap | null>(null);
 
@@ -71,6 +79,12 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
     const ids = [...numbers.keys(), ...(view === "city" ? ["hotel"] : [])];
     return ids.map((id) => getPlace(id)!).filter((p) => p && p.view === view);
   }, [numbers, view]);
+
+  // 同じ日のほかのエリアの地点（一覧の下に出し、タップでエリアを切り替えて選ぶ）
+  const otherPlaces = useMemo(() => {
+    const ids = [...numbers.keys(), ...(view !== "city" ? ["hotel"] : [])];
+    return ids.map((id) => getPlace(id)!).filter((p) => p && p.view !== view && views.has(p.view as View));
+  }, [numbers, view, views]);
 
   // 表示中のエリアにない地点が選ばれていたら解除（カードとエリアを一致させる）
   useEffect(() => {
@@ -144,10 +158,37 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
     ].join(" · ");
   };
 
+  const renderItem = (pl: NonNullable<ReturnType<typeof getPlace>>, other: boolean) => (
+    <li key={pl.id}>
+      <button
+        type="button"
+        onClick={() => {
+          if (other) onView(pl.view as View);
+          onSelect(pl.id);
+          setListOpen(false);
+        }}
+        className="press flex w-full items-center gap-3 rounded-[14px] px-2 py-2 text-left"
+        data-testid={`list-${pl.id}`}
+      >
+        <span
+          className={`font-latin flex h-7 w-7 flex-none items-center justify-center rounded-full text-[12px] font-semibold text-white ${
+            pl.id === "hotel" ? "bg-hotel" : "bg-ink-1"
+          }`}
+        >
+          {pl.id === "hotel" ? "H" : numbers.get(pl.id)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold">{tx(pl.name)}</span>
+          <span className="block truncate text-[12.5px] text-ink-2">{subOf(pl.id)}</span>
+        </span>
+      </button>
+    </li>
+  );
+
   // 上：日付・エリア（約 104px）。下：ドック（5.4rem）＋カード（選択時）または一覧ボタン
   const TOP = 112;
   const DOCK = 86;
-  const BOTTOM = DOCK + (sel ? 178 : listOpen ? 300 : 64);
+  const BOTTOM = DOCK + (sel ? 192 : listOpen ? 300 : 64); // カードの高さ（文字を大きくした分を含む）
   const slide = reduce
     ? {}
     : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 12 }, transition: { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] as const } };
@@ -211,7 +252,7 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
                     />
                   )}
                   <span className="font-latin relative text-[16px] font-semibold tracking-[-0.02em]">{d.date.slice(8)}</span>
-                  <span className="relative text-[11px] opacity-75">{tx(d.weekday)}</span>
+                  <span className="relative text-[12px] opacity-90">{tx(d.weekday)}</span>
                   {todayDay === k && <span className="relative h-1.5 w-1.5 rounded-full bg-vermilion" aria-label={t.today} />}
                 </button>
               );
@@ -252,8 +293,8 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
             {t.map.orderToggle}
           </button>
         </div>
-        {showLegs && (
-          <p className="bar pointer-events-auto mx-auto mt-2 w-fit max-w-[92%] rounded-full px-3 py-1.5 text-center text-[11.5px] text-ink-2" data-testid="map-note">
+        {showLegs && legNote && (
+          <p className="bar pointer-events-auto mx-auto mt-2 w-fit max-w-[92%] rounded-full px-3 py-1.5 text-center text-[12.5px] text-ink-2" data-testid="map-note">
             {t.map.orderNote}
           </p>
         )}
@@ -376,31 +417,15 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
                   </button>
                 </header>
                 <ul className="overflow-y-auto overscroll-contain px-2 pb-2">
-                  {places.map((pl) => (
-                    <li key={pl.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelect(pl.id);
-                          setListOpen(false);
-                        }}
-                        className="press flex w-full items-center gap-3 rounded-[14px] px-2 py-2 text-left"
-                        data-testid={`list-${pl.id}`}
-                      >
-                        <span
-                          className={`font-latin flex h-7 w-7 flex-none items-center justify-center rounded-full text-[12px] font-semibold text-white ${
-                            pl.id === "hotel" ? "bg-hotel" : "bg-ink-1"
-                          }`}
-                        >
-                          {pl.id === "hotel" ? "H" : numbers.get(pl.id)}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[14px] font-semibold">{tx(pl.name)}</span>
-                          <span className="block truncate text-[11.5px] text-ink-2">{subOf(pl.id)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {places.map((pl) => renderItem(pl, false))}
+                  {otherPlaces.length > 0 && (
+                    <>
+                      <li className="px-2 pb-1 pt-3 text-[12px] font-semibold text-ink-2" data-testid="map-list-other">
+                        {t.map.otherArea(t.map[otherPlaces[0].view as View])}
+                      </li>
+                      {otherPlaces.map((pl) => renderItem(pl, true))}
+                    </>
+                  )}
                 </ul>
               </motion.section>
             ) : (
@@ -419,7 +444,7 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
                       <circle cx="3.2" cy="15" r=".6" fill="currentColor" />
                     </svg>
                     {t.map.list}
-                    <span className="font-latin rounded-full bg-ink-1/[0.07] px-1.5 text-[11.5px]">{places.length}</span>
+                    <span className="font-latin rounded-full bg-ink-1/[0.07] px-1.5 text-[12.5px]">{places.length}</span>
                   </button>
                 ) : (
                   <p className="bar rounded-[18px] px-4 py-3 text-[13px] text-ink-2" data-testid="map-empty">
@@ -437,7 +462,7 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
             )}
           </AnimatePresence>
           {/* 出典（常に表示） */}
-          <p className="mt-1.5 w-fit rounded-full bg-white/80 px-2 py-0.5 text-[10px] leading-tight text-ink-2" data-testid="map-attribution">
+          <p className="mt-1.5 w-fit rounded-full bg-white/80 px-2 py-0.5 text-[10.5px] leading-tight text-ink-2" data-testid="map-attribution">
             {!online ? (
               t.map.offline
             ) : basemap === "raster" ? (

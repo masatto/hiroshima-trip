@@ -22,7 +22,7 @@ export default function StatusBar() {
   return (
     <>
       {!online && (
-        <div className="flex items-center justify-center gap-2 bg-ink-1 py-1.5 text-[11.5px] font-medium text-white" role="status" data-testid="offline-bar">
+        <div className="flex items-center justify-center gap-2 bg-ink-1 py-1.5 text-[12.5px] font-medium text-white" role="status" data-testid="offline-bar">
           <IconOffline className="h-3.5 w-3.5" />
           {t.offline.bar}
         </div>

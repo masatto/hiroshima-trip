@@ -70,7 +70,7 @@ export default function TideView({ liveMinute }: { liveMinute: number | null }) 
       {/* 選択中の時刻と潮位 */}
       <div className="mt-4 flex items-end justify-between gap-3 px-0.5" aria-live="polite">
         <div>
-          <p className="text-[11.5px] text-ink-3">
+          <p className="text-[12.5px] text-ink-3">
             {following && liveMinute !== null ? t.tide.now : t.tide.slider} · {t.tide.date}
           </p>
           <p className="font-latin text-[40px] font-semibold leading-none tracking-[-0.04em]" data-testid="tide-time">
@@ -78,8 +78,8 @@ export default function TideView({ liveMinute }: { liveMinute: number | null }) 
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[11.5px] text-ink-3">
-            <span className={`mr-1 rounded-full px-1.5 py-px text-[11px] font-semibold ${exact ? "bg-sea-2 text-white" : "bg-ink-1/[0.07] text-ink-2"}`}>
+          <p className="text-[12.5px] text-ink-3">
+            <span className={`mr-1 rounded-full px-1.5 py-px text-[12px] font-semibold ${exact ? "bg-sea-2 text-white" : "bg-ink-1/[0.07] text-ink-2"}`}>
               {exact ? t.tide.predicted : t.tide.estimate}
             </span>
             {rising ? `↑ ${t.tide.rising}` : `↓ ${t.tide.falling}`}
@@ -121,9 +121,9 @@ export default function TideView({ liveMinute }: { liveMinute: number | null }) 
               className={`press rounded-2xl px-2 py-2 text-left ${active ? "bg-ink-1 text-white" : "bg-ink-1/[0.05]"}`}
               data-event={e.kind}
             >
-              <span className={`block text-[10.5px] ${active ? "text-white/70" : "text-ink-3"}`}>{e.kind === "high" ? t.tide.high : t.tide.low}</span>
+              <span className={`block text-[11.5px] ${active ? "text-white/70" : "text-ink-3"}`}>{e.kind === "high" ? t.tide.high : t.tide.low}</span>
               <span className="font-latin block text-[15px] font-semibold leading-tight">{minToHm(e.min)}</span>
-              <span className={`font-latin block text-[11px] ${active ? "text-white/80" : "text-ink-2"}`}>{e.cm} cm</span>
+              <span className={`font-latin block text-[12px] ${active ? "text-white/80" : "text-ink-2"}`}>{e.cm} cm</span>
             </button>
           );
         })}
@@ -164,7 +164,7 @@ export default function TideView({ liveMinute }: { liveMinute: number | null }) 
         ))}
       </ul>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-ink-3" data-testid="tide-source">
+      <p className="mt-4 text-[12px] leading-relaxed text-ink-3" data-testid="tide-source">
         {t.tide.illustration} {t.tide.source(tx(TIDE_SOURCE.station.name))}{" "}
         <a href={TIDE_SOURCE.pageUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
           {tx(TIDE_SOURCE.publisher)}

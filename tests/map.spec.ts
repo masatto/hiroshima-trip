@@ -137,9 +137,12 @@ test("一覧 → カード・ピンが連動、経路は前の地点から Googl
   await page.getByTestId("map-list-open").click();
   const list = page.getByTestId("map-list");
   await expect(list).toContainText("미야지마");
-  // 表示中のエリア（宮島）の地点だけ
+  // 表示中のエリア（宮島）の地点が先、ほかのエリア（市内）の地点は見出しの下に分けて表示
   await expect(list.getByTestId("list-itsukushima")).toBeVisible();
-  await expect(list.getByTestId("list-hotel")).toHaveCount(0);
+  await expect(list.getByTestId("map-list-other")).toContainText("시내 장소");
+  const order = await list.locator("li").evaluateAll((els) => els.map((e) => e.querySelector("[data-testid]")?.getAttribute("data-testid") ?? e.getAttribute("data-testid")));
+  expect(order.indexOf("list-itsukushima")).toBeLessThan(order.indexOf("map-list-other"));
+  expect(order.indexOf("map-list-other")).toBeLessThan(order.indexOf("list-hotel"));
   await list.getByTestId("list-deer").click();
   await expect(list).toHaveCount(0);
   await expect(page.getByTestId("map-card")).toHaveAttribute("data-card", "deer");
@@ -172,7 +175,6 @@ test("エリア・日付の切り替えで選択がリセットされ、カー�
   await expect(pin(page, "itsukushima")).toHaveCount(0);
   await page.getByTestId("map-list-open").click();
   await expect(page.getByTestId("list-hotel")).toBeVisible();
-  await expect(page.getByTestId("list-itsukushima")).toHaveCount(0);
   await page.getByTestId("list-hotel").click();
   await expect(page.getByTestId("map-card")).toHaveAttribute("data-card", "hotel");
   // 上部の日付で3日目へ：選択は解除、3日目の地点
@@ -245,6 +247,8 @@ test("背景地図：スタイルを読めないときは国土地理院の地�
   await page.route(/tiles\.openfreemap\.org/, (r) => r.abort());
   await open(page);
   await expect(page.getByTestId("leaflet-map")).toHaveAttribute("data-basemap", "raster");
+  // 切り替わった直後は出典の表示が一瞬だけ前のままのことがあるので、国土地理院の1件になるのを待つ
+  await expect(page.getByTestId("map-attribution").getByRole("link")).toHaveCount(1);
   await expect(page.getByTestId("map-attribution").getByRole("link")).toHaveAttribute("href", "https://maps.gsi.go.jp/development/ichiran.html");
   await expect(pin(page, "station")).toBeVisible();
 });
@@ -330,4 +334,40 @@ test("選択中に拡大・縮小しても、選んだピンは画面内（カ�
   expect(p.y + p.height).toBeLessThan(c.y);
   expect(p.x).toBeGreaterThan(0);
   expect(p.x + 26).toBeLessThan(page.viewportSize()!.width);
+});
+
+test("一覧：ほかのエリアの地点を選ぶと、エリアが切り替わってカードとピンが一致する", async ({ page }) => {
+  await open(page);
+  await map(page).getByTestId("day-2").click();
+  await expect(map(page)).toHaveAttribute("data-view", "miyajima");
+  await page.getByTestId("map-list-open").click();
+  await page.getByTestId("list-hotel").click();
+  await expect(map(page)).toHaveAttribute("data-view", "city");
+  await expect(page.getByTestId("map-card")).toHaveAttribute("data-card", "hotel");
+  await expect(selectedPin(page)).toHaveAttribute("data-pin", "hotel");
+});
+
+test("ピンの少し外側をタップしても選べる（何もない所のタップは解除のまま）", async ({ page }) => {
+  await open(page);
+  await map(page).getByTestId("day-2").click();
+  await page.waitForTimeout(600);
+  const b = (await pin(page, "itsukushima").locator(".pin-mark").boundingBox())!;
+  // 丸の外側（中心から約 20px 上。下には一覧ボタンがあることがある）
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2 - 20;
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest(".leaflet-container") && !document.elementFromPoint(x, y)?.closest(".map-pin"), [x, y])).toBe(true);
+  await page.mouse.click(x, y);
+  await expect(page.getByTestId("map-card")).toHaveAttribute("data-card", "itsukushima");
+  const lm = (await page.getByTestId("leaflet-map").boundingBox())!;
+  await page.mouse.click(lm.x + 30, lm.y + lm.height * 0.45);
+  await expect(page.getByTestId("map-card")).toHaveCount(0);
+});
+
+test("訪問順の線の注記は数秒で消える（ピンの名前に重なり続けない）", async ({ page }) => {
+  await open(page);
+  await map(page).getByTestId("day-1").click();
+  await page.getByTestId("map-order-toggle").click();
+  await expect(page.getByTestId("map-note")).toBeVisible();
+  await expect(page.getByTestId("map-note")).toHaveCount(0, { timeout: 7000 });
+  await expect(page.locator(".order-line").first()).toBeAttached();
 });

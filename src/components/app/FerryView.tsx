@@ -44,7 +44,7 @@ export default function FerryView({ nowMin, initialDir = "toIsland" }: { nowMin:
         ))}
       </div>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-ink-3" data-testid="ferry-disclaimer">
+      <p className="mt-4 text-[12px] leading-relaxed text-ink-3" data-testid="ferry-disclaimer">
         {t.ferry.disclaimer} {t.ferry.retrieved(FERRY_OPERATORS[0].source.retrieved)}
       </p>
     </div>
@@ -62,7 +62,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
         <IconFerry className="mt-0.5 h-4 w-4 flex-none text-sea-2" />
         <div className="min-w-0 flex-1">
           <h3 className="text-[14px] font-semibold leading-snug">{tx(op.name)}</h3>
-          <p className="mt-0.5 text-[11.5px] text-ink-3">
+          <p className="mt-0.5 text-[12.5px] text-ink-3">
             {st.kind === "ok" ? tx(st.table.name) : t.ferry.reference}
             {op.crossing && <> · {t.ferry.crossing(tx(op.crossing))}</>}
           </p>
@@ -80,7 +80,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
           </p>
         ) : (
           <div className="mt-3" data-testid="ferry-next">
-            <p className="text-[11.5px] text-ink-3">{nowMin < ferryMinutes(st.first) ? t.ferry.first(st.first) : t.ferry.next}</p>
+            <p className="text-[12.5px] text-ink-3">{nowMin < ferryMinutes(st.first) ? t.ferry.first(st.first) : t.ferry.next}</p>
             <div className="mt-0.5 flex items-baseline gap-3">
               <span className="font-latin text-[38px] font-semibold leading-none tracking-[-0.04em]" data-testid="ferry-next-time">
                 {st.next[0]}
@@ -110,7 +110,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
       )}
 
       {st.kind === "ok" && op.otorii && dir === "toIsland" && (
-        <p className="mt-2 text-[11.5px] leading-relaxed text-ink-3">{tx(op.otorii.note)}</p>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">{tx(op.otorii.note)}</p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ function OperatorCard({ op, dir, nowMin }: { op: FerryOperator; dir: FerryDir; n
 
 function OtoriiTag() {
   const { t } = useApp();
-  return <span className="rounded-full bg-vermilion/10 px-2 py-0.5 text-[11px] font-semibold text-vermilion">{t.ferry.otorii}</span>;
+  return <span className="rounded-full bg-vermilion/10 px-2 py-0.5 text-[12px] font-semibold text-vermilion">{t.ferry.otorii}</span>;
 }
 
 /** 時刻表（時ごと）。当日は過ぎた便を薄く */

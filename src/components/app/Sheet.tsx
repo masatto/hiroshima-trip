@@ -45,7 +45,7 @@ export default function Sheet({
               <div className="h-12" />
             )}
             <div className="px-5 pt-5">
-              {spot && <p className="text-[11.5px] text-ink-3">{tx(spot.area)}</p>}
+              {spot && <p className="text-[12.5px] text-ink-3">{tx(spot.area)}</p>}
               <h2 id="sheet-title" className="mt-0.5 text-[22px] font-semibold leading-snug tracking-[-0.01em]">
                 {spot ? tx(spot.name) : place ? tx(place.name) : ""}
               </h2>
@@ -53,7 +53,7 @@ export default function Sheet({
               {refs.length > 0 && (
                 <p className="mt-2 flex flex-wrap gap-1.5" data-testid="sheet-schedule">
                   {refs.map((r) => (
-                    <span key={r.day} className="rounded-full bg-ink-1/[0.06] px-2 py-0.5 text-[11.5px] font-medium">
+                    <span key={r.day} className="rounded-full bg-ink-1/[0.06] px-2 py-0.5 text-[12.5px] font-medium">
                       <span className="font-latin font-semibold">{t.dayShort(r.day)}</span> · {t.periods[r.period]} · {t.status[r.status]}
                     </span>
                   ))}
@@ -128,7 +128,7 @@ function Row({ label, badge, children }: { label: string; badge?: string; childr
       <dt className="w-[5.5rem] flex-none text-[12px] text-ink-3">
         {label}
         {badge && (
-          <span className="mt-1 block w-fit rounded-full bg-[#f3e6c9] px-1.5 py-px text-[11px] font-semibold text-[#6d5016]">{badge}</span>
+          <span className="mt-1 block w-fit rounded-full bg-[#f3e6c9] px-1.5 py-px text-[12px] font-semibold text-[#6d5016]">{badge}</span>
         )}
       </dt>
       <dd className="leading-relaxed">{children}</dd>

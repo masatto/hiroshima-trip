@@ -79,7 +79,7 @@ export default function GuideView({ onOpen }: { onOpen: (t: SheetTarget) => void
           ))}
         </ul>
         {hidden > 0 && (
-          <p className="mt-3 text-[11px] text-ink-3" data-testid="guide-hidden">
+          <p className="mt-3 text-[12px] text-ink-3" data-testid="guide-hidden">
             {t.guide.hidden(hidden)}
           </p>
         )}
@@ -96,12 +96,12 @@ function Meta({ id }: { id: string }) {
   return (
     <span className="mt-1.5 flex flex-wrap gap-1">
       {refs.map((r) => (
-        <span key={r.day} className="font-latin rounded-full bg-ink-1 px-1.5 py-px text-[11px] font-semibold text-white" data-testid="in-schedule">
+        <span key={r.day} className="font-latin rounded-full bg-ink-1 px-1.5 py-px text-[12px] font-semibold text-white" data-testid="in-schedule">
           {t.dayShort(r.day)}
         </span>
       ))}
       {spot.winter.needsCheck && (
-        <span className="rounded-full bg-[#f3e6c9] px-1.5 py-px text-[11px] font-semibold text-[#6d5016]">{t.guide.yearEnd}</span>
+        <span className="rounded-full bg-[#f3e6c9] px-1.5 py-px text-[12px] font-semibold text-[#6d5016]">{t.guide.yearEnd}</span>
       )}
     </span>
   );
@@ -116,7 +116,7 @@ function Lead({ id, note, onOpen }: { id: string; note?: L10n; onOpen: (t: Sheet
         <Photo spotId={id} decorative sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/3] w-full" />
         <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_50%,rgba(0,0,0,.55))]" />
         <span className="absolute inset-x-0 bottom-0 p-4 text-white">
-          <span className="block text-[11px] text-white/75">{tx(spot.area)}</span>
+          <span className="block text-[12px] text-white/75">{tx(spot.area)}</span>
           <span className="mt-0.5 block text-[21px] font-semibold tracking-[-0.01em]">{tx(spot.name)}</span>
         </span>
       </span>

@@ -57,7 +57,7 @@ export default function WeatherRow({ w, tone = "light" }: { w: DayWeather; tone?
           </p>
         </div>
       </div>
-      <p className={`mt-1.5 text-[10.5px] ${sub}`} data-testid="weather-updated">
+      <p className={`mt-1.5 text-[11.5px] ${sub}`} data-testid="weather-updated">
         {w.stale ? t.weather.stale(fmtFetched(w.fetchedAt)) : t.weather.updated(fmtFetched(w.fetchedAt))} ·{" "}
         <a href={WEATHER_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
           Open-Meteo.com

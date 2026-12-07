@@ -105,7 +105,7 @@ export const DAYS: TripDay[] = [
     date: "2026-12-28",
     weekday: { ja: "月", ko: "월" },
     title: { ja: "広島市内・平和記念公園", ko: "히로시마 시내·평화기념공원" },
-    cover: "atomic-bomb-dome",
+    cover: "hiroshima-river",
     area: "city",
     exploreArea: "hotel",
     periods: [
@@ -221,7 +221,7 @@ export const DAYS: TripDay[] = [
     date: "2026-12-29",
     weekday: { ja: "火", ko: "화" },
     title: { ja: "宮島", ko: "미야지마" },
-    cover: "itsukushima",
+    cover: "miyajima-pagoda",
     area: "miyajima",
     exploreArea: "miyajima",
     periods: [

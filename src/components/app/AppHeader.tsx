@@ -50,7 +50,7 @@ export default function AppHeader({
             {t.title}
           </h1>
           <p
-            className={`mt-1 truncate text-[11.5px] leading-none ${live ? "text-white/60" : "text-ink-2"}`}
+            className={`mt-1 truncate text-[12.5px] leading-none ${live ? "text-white/60" : "text-ink-2"}`}
           >
             <span className="font-latin">{t.dates}</span> · {t.nights}
           </p>
@@ -66,7 +66,7 @@ export default function AppHeader({
             </p>
             {badge.small && (
               <p
-                className={`mt-1 flex items-center justify-end gap-1 text-[10.5px] leading-none ${live ? "font-semibold tracking-[0.12em] text-vermilion-dark-bg" : "text-ink-3"}`}
+                className={`mt-1 flex items-center justify-end gap-1 text-[12px] leading-none ${live ? "font-semibold tracking-[0.12em] text-vermilion-dark-bg" : "text-ink-3"}`}
               >
                 {live && (
                   <span className="live-dot h-1.5 w-1.5 rounded-full bg-vermilion-dark-bg" />
@@ -79,7 +79,7 @@ export default function AppHeader({
         <div
           role="group"
           aria-label={t.lang}
-          className={`flex rounded-full p-0.5 text-[11px] font-semibold ${overlay ? "bg-white/75 shadow-[0_1px_3px_rgba(59,43,48,.08)] backdrop-blur" : live ? "bg-white/10" : "bg-ink-1/[0.06]"}`}
+          className={`flex rounded-full p-0.5 text-[12px] font-semibold ${overlay ? "bg-white/75 shadow-[0_1px_3px_rgba(59,43,48,.08)] backdrop-blur" : live ? "bg-white/10" : "bg-ink-1/[0.06]"}`}
           data-testid="lang-toggle"
         >
           {(
@@ -123,7 +123,7 @@ function PreviewStrip({ now }: { now: Date }) {
   };
   return (
     <div
-      className="flex items-center justify-center gap-2 bg-[#f3e6c9] py-1 text-[11px] text-[#6d5016]"
+      className="flex items-center justify-center gap-2 bg-[#f3e6c9] py-1 text-[12px] text-[#6d5016]"
       data-testid="preview-badge"
     >
       <span className="font-latin font-semibold tracking-[0.12em]">

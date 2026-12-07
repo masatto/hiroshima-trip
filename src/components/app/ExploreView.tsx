@@ -82,7 +82,7 @@ export default function ExploreView({ defaultArea }: { defaultArea: string }) {
         </p>
       )}
 
-      <p className="mt-5 text-[11.5px] font-medium text-ink-3">{t.explore.area}</p>
+      <p className="mt-5 text-[12.5px] font-medium text-ink-3">{t.explore.area}</p>
       <div className="rail -mx-5 mt-0.5 scroll-px-5 gap-1.5 px-5 py-1.5" data-testid="explore-areas">
         {EXPLORE_AREAS.map((a) => (
           <button
@@ -133,13 +133,13 @@ export default function ExploreView({ defaultArea }: { defaultArea: string }) {
               data-category={c.id}
             >
               <CategoryIcon id={c.id} />
-              <span className="px-1 text-[11.5px] font-medium leading-tight">{tx(c.name)}</span>
+              <span className="px-1 text-[12.5px] font-medium leading-tight">{tx(c.name)}</span>
             </a>
           </li>
         ))}
       </ul>
 
-      <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-3">
+      <p className="mt-4 flex items-start gap-1.5 text-[12px] leading-relaxed text-ink-3">
         <IconSearch className="mt-px h-3.5 w-3.5 flex-none" />
         <span>
           {t.explore.privacy}

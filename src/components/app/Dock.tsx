@@ -57,7 +57,7 @@ export default function Dock({
                   tabIndex={showDays ? 0 : -1}
                   onClick={() => onDay(n)}
                   className={`press relative flex h-11 items-center justify-center gap-1.5 rounded-[18px] ${
-                    on ? "text-ink-1" : "text-white/70"
+                    on ? "text-ink-1" : "text-white/80"
                   }`}
                   data-testid={`day-${n}`}
                 >
@@ -69,7 +69,7 @@ export default function Dock({
                     />
                   )}
                   <span className="font-latin relative text-[17px] font-semibold tracking-[-0.02em]">{d.date.slice(8)}</span>
-                  <span className="relative text-[11px] opacity-70">{tx(d.weekday)}</span>
+                  <span className="relative text-[12px] opacity-85">{tx(d.weekday)}</span>
                   {todayDay === n && (
                     <span className="relative ml-0.5 h-1.5 w-1.5 rounded-full bg-vermilion" aria-label={t.today} />
                   )}
@@ -89,12 +89,12 @@ export default function Dock({
                 onClick={() => onTab(id)}
                 aria-current={on ? "page" : undefined}
                 className={`press flex h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[18px] ${
-                  on ? "text-white" : "text-white/45"
+                  on ? "text-white" : "text-white/65"
                 }`}
                 data-testid={`tab-${id}`}
               >
                 <Icon className="h-[22px] w-[22px]" />
-                <span className="max-w-full truncate px-0.5 text-[10.5px] font-medium">{t.tabs[id]}</span>
+                <span className="max-w-full truncate px-0.5 text-[12px] font-medium">{t.tabs[id]}</span>
               </button>
             );
           })}

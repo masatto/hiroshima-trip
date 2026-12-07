@@ -7,7 +7,7 @@ import { assetPath } from "@/lib/assetPath";
 import type { TripPhase } from "@/lib/time";
 import { CHAPTERS, ENDING, HERO, HOME_MESSAGE, MEMORY_PHOTOS } from "@/data/romance";
 import { IconArrow } from "./Icons";
-import LoveLetter from "./LoveLetter";
+import LoveLetter, { OPEN_LETTER_EVENT } from "./LoveLetter";
 import Photo from "./Photo";
 
 /**
@@ -54,7 +54,7 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
     phase?.kind === "before"
       ? { big: `D-${phase.daysLeft}`, small: phase.daysLeft === 1 ? t.phase.tomorrow : t.phase.before }
       : after
-        ? { big: t.phase.after, small: "" }
+        ? { big: "Our three days.", small: t.phase.after }
         : null;
 
   return (
@@ -107,12 +107,34 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
           </p>
           {count && (
             <p className="text-right" data-testid="home-countdown">
-              <span className="font-latin block text-[30px] font-semibold leading-none tracking-[-0.03em] text-ink-1">
+              <span
+                className={
+                  after
+                    ? "f-serif block text-[24px] font-medium italic leading-none text-ink-1"
+                    : "font-latin block text-[30px] font-semibold leading-none tracking-[-0.03em] text-ink-1"
+                }
+              >
                 {count.big}
               </span>
-              {count.small && <span className="mt-1 block text-[11.5px] text-ink-2">{count.small}</span>}
+              {count.small && <span className="mt-1 block text-[12.5px] text-ink-2">{count.small}</span>}
             </p>
           )}
+        </motion.div>
+        {/* 手紙へのショートカット（封筒の位置はそのまま。ここからはスクロールして開く） */}
+        <motion.div {...fade(5)} className="mx-auto mt-2 flex max-w-sm justify-end">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_LETTER_EVENT))}
+            className="hit press inline-flex items-center gap-1.5 rounded-full px-1 py-1 text-[12.5px] font-medium text-rose-text [--hit:-9px_-4px]"
+            data-testid="letter-shortcut"
+          >
+            {/* 小さな封筒 */}
+            <svg viewBox="0 0 16 12" className="h-[11px] w-[14px] flex-none" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden>
+              <rect x="0.75" y="0.75" width="14.5" height="10.5" rx="1.5" />
+              <path d="M1 1.5 8 6.6 15 1.5" />
+            </svg>
+            <span className="underline decoration-rose/40 underline-offset-4">{t.home.letterShortcut}</span>
+          </button>
         </motion.div>
       </section>
 
@@ -131,7 +153,7 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
         {/* 旅行後：二人の写真（実際の写真を追加したときだけ表示） */}
         {after && MEMORY_PHOTOS.length > 0 && (
           <section className="pt-8" aria-labelledby="home-memories" data-testid="home-memories">
-            <h2 id="home-memories" className="font-latin text-[11px] font-semibold tracking-[0.24em] text-ink-2">
+            <h2 id="home-memories" className="font-latin text-[12px] font-semibold tracking-[0.24em] text-ink-2">
               {t.home.memories}
             </h2>
             <ul className="mt-4 grid grid-cols-2 gap-4">
@@ -160,7 +182,7 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
 
         {/* 3日間（Chapter） */}
         <section className="pt-9" aria-labelledby="home-days">
-          <h2 id="home-days" className="font-latin text-[11px] font-semibold tracking-[0.24em] text-ink-2">
+          <h2 id="home-days" className="font-latin text-[12px] font-semibold tracking-[0.24em] text-ink-2">
             {after ? t.home.revisit : t.home.itinerary}
           </h2>
           <ol className="mt-3 border-t border-ink-1">
@@ -176,13 +198,13 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
                     data-testid={`home-day-${n}`}
                   >
                     <span className="w-12 flex-none">
-                      <span className="font-latin block text-[10px] font-semibold tracking-[0.14em] text-rose-text">
+                      <span className="font-latin block text-[12px] font-semibold tracking-[0.12em] text-rose-text">
                         CH.{String(n).padStart(2, "0")}
                       </span>
                       <span className="font-latin mt-0.5 block text-[30px] font-semibold leading-none tracking-[-0.04em]">
                         {d.date.slice(8)}
                       </span>
-                      <span className="mt-1 block text-[11.5px] text-ink-2">{tx(d.weekday)}</span>
+                      <span className="mt-1 block text-[12.5px] text-ink-2">{tx(d.weekday)}</span>
                     </span>
                     <span className="min-w-0 flex-1">
                       {ch && (
@@ -206,7 +228,7 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
 
         {/* 確定している予定 */}
         <section className="pt-10" aria-labelledby="home-fixed">
-          <h2 id="home-fixed" className="font-latin text-[11px] font-semibold tracking-[0.24em] text-ink-2">
+          <h2 id="home-fixed" className="font-latin text-[12px] font-semibold tracking-[0.24em] text-ink-2">
             {t.home.fixed}
           </h2>
           <dl className="mt-3 border-t border-ink-1 text-[13.5px]" data-testid="home-fixed">
@@ -245,7 +267,7 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
           </button>
         </section>
 
-        {!after && <p className="mt-6 text-[11.5px] leading-relaxed text-ink-2">{t.home.liveNote}</p>}
+        {!after && <p className="mt-6 text-[12.5px] leading-relaxed text-ink-2">{t.home.liveNote}</p>}
       </div>
     </div>
   );

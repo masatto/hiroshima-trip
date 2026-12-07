@@ -427,3 +427,12 @@ dialog.sheet::backdrop {
 .map-pin.is-moved .pin-dot {
   opacity: 1;
 }
+
+/* 写真の上の文字：グラデーションに加えて薄い影で輪郭を出す（明るい空・白い壁の上でも読めるように） */
+.cover-text {
+  text-shadow: 0 1px 2px rgba(20, 12, 16, 0.55), 0 0 12px rgba(20, 12, 16, 0.35);
+}
+/* 封筒の中の便箋に引いた罫線（白紙に見えないように） */
+.letter-lines {
+  background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgba(167, 109, 118, 0.22) 13px 14px);
+}

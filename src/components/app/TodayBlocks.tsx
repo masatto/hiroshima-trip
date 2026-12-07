@@ -68,9 +68,12 @@ export function LivePanel({
       {/* 日替わりのひとこと（1〜2行。実用情報を押し下げすぎないよう小さく） */}
       {DAILY_MESSAGES[day.date] && (
         <motion.p {...item(0)} className="flex items-start gap-1.5 px-4 pt-3 text-[12.5px] leading-snug text-rose-dark-bg" data-testid="daily-message">
-          <span className="heart-beat flex-none" aria-hidden>
-            ♡
-          </span>
+          {/* 文中に ♡ があるときは先頭の ♡ を出さない（♡ が二重にならないように） */}
+          {!DAILY_MESSAGES[day.date].ko.includes("♡") && (
+            <span className="heart-beat flex-none" aria-hidden>
+              ♡
+            </span>
+          )}
           {tx(DAILY_MESSAGES[day.date])}
         </motion.p>
       )}
@@ -81,7 +84,7 @@ export function LivePanel({
       <motion.dl {...item(1)} className="mt-3 border-t border-white/10 px-4 py-3 text-[13px]" data-testid="live-now">
         {current ? (
           <div className="flex gap-3">
-            <dt className="w-10 flex-none font-semibold text-vermilion-dark-bg">{t.live.nowLabel}</dt>
+            <dt className="w-[4.75rem] flex-none font-semibold text-vermilion-dark-bg">{t.live.nowLabel}</dt>
             <dd className="min-w-0">
               <span className="text-white/60">{t.periods[current.id]}</span> · {titles(current)}
             </dd>
@@ -89,13 +92,18 @@ export function LivePanel({
         ) : null}
         {next ? (
           <div className="mt-1.5 flex gap-3">
-            <dt className="w-10 flex-none font-semibold text-white/60">{t.live.nextLabel}</dt>
+            <dt className="w-[4.75rem] flex-none font-semibold text-white/70">{t.live.nextLabel}</dt>
             <dd className="min-w-0 text-white/80">
               <span className="text-white/50">{t.periods[next.id]}</span> · {titles(next)}
             </dd>
           </div>
         ) : (
           !current && <p className="text-white/70">{t.live.done}</p>
+        )}
+        {(current || next) && (
+          <p className="mt-2 text-[12px] text-white/60" data-testid="live-basis">
+            {t.live.basis}
+          </p>
         )}
       </motion.dl>
 
@@ -152,7 +160,7 @@ export function MiyajimaTiles({ nowMin, isFerryDay, onTool }: { nowMin: number |
         className="press flex flex-col rounded-[20px] border border-hair bg-surface p-3 text-left"
         data-testid="open-tide"
       >
-        <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink-2">
+        <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
           <IconTide className="h-4 w-4 text-sea-2" />
           {t.tide.title}
           <span className="font-latin ml-auto text-ink-3">12.29</span>
@@ -187,12 +195,12 @@ export function MiyajimaTiles({ nowMin, isFerryDay, onTool }: { nowMin: number |
         className="press flex flex-col rounded-[20px] border border-hair bg-surface p-3 text-left"
         data-testid="open-ferry"
       >
-        <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink-2">
+        <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2">
           <IconFerry className="h-4 w-4 text-sea-2" />
           {t.ferry.title}
           <IconArrow className="ml-auto h-3.5 w-3.5 text-ink-3" />
         </span>
-        <span className="mt-2 text-[11px] text-ink-3">{t.ferry.toIsland}</span>
+        <span className="mt-2 text-[12px] text-ink-3">{t.ferry.toIsland}</span>
         {st.kind === "ok" && live && !st.ended ? (
           <span className="mt-0.5 flex items-baseline gap-2">
             <b className="font-latin text-[22px] font-semibold leading-none tracking-[-0.03em]">{st.next[0]}</b>

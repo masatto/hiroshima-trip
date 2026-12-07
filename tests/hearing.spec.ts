@@ -216,13 +216,17 @@ test("横スクロールやレイアウト崩れがない", async ({ page }) => 
     return imgs.filter((i) => i.naturalWidth === 0).map((i) => i.src);
   });
   expect(broken).toEqual([]);
-  // 写真は Wikimedia Commons の画像URLを参照している
-  expect(externalImages.length).toBeGreaterThan(0);
+  // 写真は自サイトの WebP（Wikimedia Commons の画像を縮小・変換したもの）を参照し、Commons へは直接通信しない
+  const srcs = await page.locator("img").evaluateAll((els) => els.map((e) => (e as HTMLImageElement).src));
+  expect(srcs.length).toBeGreaterThan(0);
+  for (const u of srcs) expect(u).toMatch(/\/images\/spots\/[a-z0-9-]+-\d+\.webp$/);
+  expect(externalImages).toEqual([]);
 });
 
 test("写真が読み込めない場合は絵文字のプレースホルダーになる", async ({ page }) => {
   await page.unroute(/^https:\/\/[a-z.]*wikimedia\.org\//);
   await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (route) => route.abort());
+  await page.route(/\/images\/spots\//, (route) => route.abort());
   await page.reload();
   await page.waitForLoadState("networkidle");
   const hero = page.locator("section").first();

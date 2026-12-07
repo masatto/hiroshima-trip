@@ -6,7 +6,7 @@ export type L10n = Record<Lang, string>;
 export type GroupId = "city" | "miyajima" | "etajima" | "other" | "food";
 
 export type SpotImage = {
-  /** 画像URL（Wikimedia Commons のサムネイルURL）または public/ 配下のパス（例: /images/spots/foo.jpg） */
+  /** 画像のパス（public/ 配下。例: /images/spots/foo-1280.webp）。scripts/localize-images.py で Commons から作成 */
   src: string;
   /** 撮影者・作者 */
   credit: string;
@@ -14,12 +14,14 @@ export type SpotImage = {
   license: string;
   /** 出典ページ（Wikimedia Commons のファイルページ） */
   sourceUrl: string;
-  /** 幅違いのサムネイル（Commons API が返したURL）。srcset に使う */
+  /** 幅違いの画像（640・1280 など）。srcset に使う */
   srcSet?: { w: number; url: string }[];
   /** 元画像の縦横比（幅/高さ） */
   ratio?: number;
   /** トリミング位置（CSS object-position） */
   focus?: string;
+  /** スポットに紐づかない写真（各日の表紙など）の名前。クレジット一覧に表示 */
+  caption?: L10n;
 };
 
 export type Spot = {

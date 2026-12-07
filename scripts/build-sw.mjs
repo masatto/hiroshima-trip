@@ -5,6 +5,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
 const out = join(process.cwd(), "out");
+const COVER_IMAGES = /^images\/spots\/(hiroshima-river|miyajima-pagoda|hiroshima-castle|itsukushima)-640\.webp$/;
 
 async function walk(dir) {
   const list = [];
@@ -29,6 +30,8 @@ for (const f of files.sort()) {
     precache.push(f);
   }
   else if (/^[^/]+\.(png|svg|webmanifest)$/.test(f)) precache.push(f);
+  // 各日のカバー写真とホームのポラロイドの小さい版だけ（約 40〜60KB ずつ）。ほかの写真は見たときに保存する
+  else if (COVER_IMAGES.test(f)) precache.push(f);
 }
 
 // 内容が変わったときだけバージョンが変わる（古いキャッシュは有効化時に削除される）

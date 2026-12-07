@@ -74,7 +74,7 @@ export default function Photo({ spotId, sizes = "100vw", className = "", priorit
           href={img.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`absolute ${creditTop ? "top-2" : "bottom-1.5"} right-2.5 max-w-[70%] truncate text-[9.5px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]`}
+          className={`absolute ${creditTop ? "top-2" : "bottom-1.5"} right-2.5 max-w-[70%] truncate text-[10.5px] text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,.6)]`}
         >
           © {img.credit} / {img.license}
         </a>

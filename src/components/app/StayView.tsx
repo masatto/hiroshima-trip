@@ -21,12 +21,12 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
 
         <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-[18px] bg-surface">
           <div className="p-4">
-            <dt className="text-[11px] font-medium text-ink-3">{t.stay.checkIn}</dt>
+            <dt className="text-[12px] font-medium text-ink-3">{t.stay.checkIn}</dt>
             <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{tx(HOTEL.checkIn).split(/[〜~]/)[0]}</dd>
-            <dd className="mt-1.5 text-[11px] text-ink-2">{tx(HOTEL.checkIn).replace(/^[^〜~]*/, "")}</dd>
+            <dd className="mt-1.5 text-[12px] text-ink-2">{tx(HOTEL.checkIn).replace(/^[^〜~]*/, "")}</dd>
           </div>
           <div className="border-l border-hair p-4">
-            <dt className="text-[11px] font-medium text-ink-3">{t.stay.checkOut}</dt>
+            <dt className="text-[12px] font-medium text-ink-3">{t.stay.checkOut}</dt>
             <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{tx(HOTEL.checkOut)}</dd>
           </div>
         </dl>
@@ -35,7 +35,7 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
           <Row label={t.stay.address}>{tx(HOTEL.address)}</Row>
           <Row label={t.stay.access}>{tx(HOTEL.access)}</Row>
         </dl>
-        <ul className="mt-2 space-y-0.5 text-[11.5px] leading-relaxed text-ink-3">
+        <ul className="mt-2 space-y-0.5 text-[12.5px] leading-relaxed text-ink-3">
           <li>※ {tx(HOTEL.timeNote)}</li>
           <li>※ {tx(HOTEL.luggageNote)}</li>
         </ul>
@@ -76,7 +76,7 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
               </span>
               <span className="flex flex-none flex-col items-end">
                 <span className="font-latin text-[15px] font-semibold">{tx(trainTime(tr))}</span>
-                <span className="mt-1 inline-flex h-[18px] items-center rounded-full bg-ink-1 px-1.5 text-[10.5px] font-semibold text-white">
+                <span className="mt-1 inline-flex h-[20px] items-center rounded-full bg-ink-1 px-1.5 text-[12px] font-semibold text-white">
                   {t.status.fixed}
                 </span>
               </span>
@@ -134,8 +134,8 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
             </Link>
           </li>
         </ul>
-        <p className="mt-3 text-[11px] leading-relaxed text-ink-3">{t.stay.offline}</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-ink-3">{t.weather.credit}</p>
+        <p className="mt-3 text-[12px] leading-relaxed text-ink-3">{t.stay.offline}</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{t.weather.credit}</p>
       </section>
     </div>
   );

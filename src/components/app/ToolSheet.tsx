@@ -29,7 +29,7 @@ export default function ToolSheet({
   return (
     <BottomSheet open={!!tool} onClose={onClose} labelledBy="tool-title" testId="tool-sheet">
       <div className="px-5 pt-7">
-        <p className="text-[11.5px] text-ink-3">{sub}</p>
+        <p className="text-[12.5px] text-ink-3">{sub}</p>
         <h2 id="tool-title" className="mb-4 mt-0.5 text-[22px] font-semibold leading-snug tracking-[-0.01em]">
           {title}
         </h2>

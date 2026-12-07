@@ -10,6 +10,7 @@ import { useApp } from "@/i18n/app";
 import { getPlace } from "@/data/places";
 import { IconArrow, IconMap } from "./Icons";
 import Photo from "./Photo";
+import { LetterRevisit } from "./LoveLetter";
 import type { SheetTarget } from "./Sheet";
 import { stopNumbers, viewsOf } from "./stops";
 import { LivePanel, MiyajimaTiles, type Tool } from "./TodayBlocks";
@@ -67,28 +68,29 @@ export default function TripView({
             credit
             creditTop
           />
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_35%,rgba(40,24,30,.62)_100%)]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
+          {/* 文字の下だけを暗くする（写真全体は暗くしない）。明るい空・白い建物でも読めるよう下側を濃くしている */}
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_22%,rgba(34,20,26,.50)_55%,rgba(34,20,26,.82)_100%)]" />
+          <div className="cover-text pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white">
             {chapter && (
               <motion.p
                 key={`chapter-${n}`}
                 {...reveal}
-                className="f-serif mb-1.5 text-[19px] font-medium italic leading-tight text-white"
+                className="f-serif mb-1.5 text-[20px] font-medium italic leading-tight text-white"
                 data-testid="chapter-title"
               >
                 {chapter.title}
               </motion.p>
             )}
-            <p className="font-latin flex items-center text-[11px] font-semibold tracking-[0.14em] text-white/80">
+            <p className="font-latin flex items-center text-[12px] font-semibold tracking-[0.12em] text-white/90">
               {isToday && (
-                <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[10.5px] tracking-[0.12em] text-white" data-testid="live-badge">
+                <span className="mr-2 flex items-center gap-1.5 rounded-full bg-vermilion px-2 py-0.5 text-[12px] tracking-[0.1em] text-white" data-testid="live-badge">
                   <span className="live-dot h-1.5 w-1.5 rounded-full bg-white" />
                   {t.live.badge}
                 </span>
               )}
               <span className="mr-1.5">CHAPTER {String(n).padStart(2, "0")} ·</span>
               {t.dayShort(n)}
-              {isToday && <span className="ml-1.5 font-medium tracking-normal text-white/60">/ 3 · {t.today}</span>}
+              {isToday && <span className="ml-1.5 font-medium tracking-normal text-white/80">/ 3 · {t.today}</span>}
             </p>
             <h2
               id={`day-title-${n}`}
@@ -97,10 +99,10 @@ export default function TripView({
               <span className="font-latin text-[30px] font-semibold leading-none tracking-[-0.03em]">
                 {day.date.slice(5).replace("-", ".")}
               </span>
-              <span className="text-[13px] font-medium text-white/85">
+              <span className="text-[13px] font-medium text-white/90">
                 {tx(day.weekday)}
               </span>
-              <span className="truncate text-[16px] font-semibold">
+              <span className="truncate text-[17px] font-semibold">
                 {tx(day.title)}
               </span>
             </h2>
@@ -142,11 +144,11 @@ export default function TripView({
               className="grid grid-cols-[3.25rem_1fr] border-t border-hair first:border-t-0"
               data-period={p.id}
             >
-              <h3 className="pt-[15px] text-[12px] font-medium text-ink-3">
+              <h3 className="pt-[15px] text-[13px] font-medium text-ink-2">
                 {t.periods[p.id]}
                 {isNow && (
                   <span
-                    className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-vermilion px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                    className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-vermilion px-1.5 py-0.5 text-[12px] font-semibold text-white"
                     data-testid="now-marker"
                   >
                     <span className="h-1 w-1 animate-pulse rounded-full bg-white motion-reduce:animate-none" />
@@ -168,10 +170,12 @@ export default function TripView({
             </section>
           );
         })}
-        <p className="mt-4 border-t border-hair pt-3 text-[11px] leading-relaxed text-ink-3">
+        <p className="mt-4 border-t border-hair pt-3 text-[12.5px] leading-relaxed text-ink-3">
           {t.trip.legend}
         </p>
       </div>
+      {/* 旅行中はホームが LIVE になるので、手紙はここから読み返せるようにする */}
+      {isToday && <LetterRevisit />}
     </div>
   );
 }
@@ -204,7 +208,7 @@ function Item({
     <span
       className={
         showStatus
-          ? `inline-flex h-[18px] items-center rounded-full px-1.5 text-[11px] font-semibold ${
+          ? `inline-flex h-[20px] items-center rounded-full px-1.5 text-[12px] font-semibold ${
               item.status === "fixed" ? "bg-ink-1 text-white" : "border border-dashed border-ink-1/30 text-ink-2"
             }`
           : "sr-only"
@@ -221,7 +225,7 @@ function Item({
       <span className={`w-[22px] flex-none ${metaLine ? "pt-[22px]" : "pt-[13px]"}`}>
         {(num || isHotel) && (
           <span
-            className={`font-latin flex h-[22px] w-[22px] items-center justify-center rounded-full text-[10.5px] font-semibold text-white ${
+            className={`font-latin flex h-[22px] w-[22px] items-center justify-center rounded-full text-[12px] font-semibold text-white ${
               isHotel ? "bg-hotel" : "bg-ink-1"
             }`}
             aria-hidden
@@ -235,7 +239,7 @@ function Item({
           <span className="flex items-center gap-2">
             {status}
             {item.time && (
-              <span className="font-latin text-[12px] font-medium text-ink-2">
+              <span className="font-latin text-[15px] font-semibold tracking-[-0.01em] text-ink-1" data-testid="item-time">
                 {tx(item.time)}
               </span>
             )}
@@ -243,11 +247,11 @@ function Item({
         ) : (
           status
         )}
-        <span className={`${metaLine ? "mt-1" : ""} block text-[15.5px] font-semibold leading-snug tracking-[-0.01em]`}>
+        <span className={`${metaLine ? "mt-1" : ""} block text-[16.5px] font-semibold leading-snug tracking-[-0.01em]`}>
           {tx(item.title)}
         </span>
         {item.note && (
-          <span className="mt-0.5 block text-[12.5px] leading-relaxed text-ink-2">
+          <span className="mt-0.5 block text-[13.5px] leading-relaxed text-ink-2">
             {tx(item.note)}
           </span>
         )}
@@ -320,13 +324,13 @@ function MapPreview({ day, onMap }: { day: TripDay; onMap: (placeId?: string) =>
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline gap-2">
-            <span className="text-[14px] font-semibold">{t.trip.onMap}</span>
-            <span className="text-[11.5px] text-ink-2">
+            <span className="text-[15px] font-semibold">{t.trip.onMap}</span>
+            <span className="text-[12.5px] text-ink-2">
               {t.trip.stopsCount(numbers.size)}
               {views.size > 1 && ` · ${t.map.city}・${t.map.miyajima}`}
             </span>
           </span>
-          <span className="mt-0.5 line-clamp-1 text-[12px] text-ink-2" data-testid="map-preview">
+          <span className="mt-0.5 line-clamp-1 text-[13px] text-ink-2" data-testid="map-preview">
             {names.map((x, i) => (
               <span key={x.k}>
                 {i > 0 && <span className="mx-1 text-ink-3">›</span>}

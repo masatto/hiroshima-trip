@@ -115,7 +115,7 @@ test("日本時間の日付境界で旅行当日の表示に切り替わる", as
 
 test("旅行後は通常表示に戻る", async ({ page }) => {
   await setup(page, "2026-12-31T00:00");
-  await expect(page.getByTestId("countdown")).toContainText("여행 종료");
+  await expect(page.getByTestId("countdown")).toContainText("우리의 3일");
   await expect(page.getByTestId("live-panel")).toHaveCount(0);
   await expect(page.locator("header[data-live]")).toHaveCount(0);
   expect(weatherCalls).toBe(0);
@@ -197,7 +197,7 @@ test("当日：天気・いま／次・ホテルへの経路・周辺検索", as
   await expect(live.getByTestId("weather")).toHaveAttribute("data-state", "ok");
   await expect(live.getByTestId("weather-now")).toHaveText("8°");
   await expect(live.getByTestId("weather-updated")).toContainText("Open-Meteo.com");
-  await expect(live.getByTestId("live-now")).toContainText("지금");
+  await expect(live.getByTestId("live-now")).toContainText("지금 일정");
   await expect(live.getByTestId("live-hotel")).toHaveAttribute("href", /maps\/dir\/\?api=1&destination=.*%E9%8A%80%E5%B1%B1%E7%94%BA/);
   await live.getByTestId("live-explore").click();
   await expect(page.getByTestId("tool-sheet")).toBeVisible();

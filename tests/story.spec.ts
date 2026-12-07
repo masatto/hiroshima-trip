@@ -89,9 +89,12 @@ test("ラブレター：封筒をタップすると開き、選んだ言語で�
   const body = page.getByTestId("letter-body");
   await expect(body).toBeVisible();
   await expect(body).toContainText("사랑해 ♡");
-  await expect(body).toContainText("내가 자란 곳을 너에게 보여줄 수 있어서");
+  await expect(body).toContainText("이번에는 내가 자란 곳을 너에게 보여줄 수 있어서 정말 좋아.");
+  await expect(body).toContainText("네가 좋아할 만한 곳들을 생각하면서 이 여행을 준비했어.");
+  await expect(body.locator("p")).toHaveCount(5);
   await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
   await expect(body).toContainText("愛してる ♡");
+  await expect(body).toContainText("子どもの頃から見慣れていた景色を、今度は君と一緒に見られることが、とても特別に感じる。");
   await expect(body).not.toContainText("사랑해");
   await page.getByTestId("letter-close").click();
   await expect(page.getByTestId("letter-body")).toHaveCount(0);
@@ -117,7 +120,7 @@ test("LIVE：日本時間の日付ごとのひとことが先頭に出る", asyn
   const cases = [
     ["2026-12-28T10:00", "드디어 우리 여행 시작이다", "いよいよ二人の旅の始まり。"],
     ["2026-12-29T10:00", "오늘도 너와 예쁜 추억을 만들자.", "今日も君と素敵な思い出を作ろう。"],
-    ["2026-12-30T10:00", "여행은 끝나도 우리의 추억은 계속될 거야.", "旅行は終わっても、二人の思い出は続いていく。"],
+    ["2026-12-30T10:00", "이번 여행도 오래오래 기억하자. 다음에도 함께 여행 가자 ♡", "今回の旅行もずっと覚えていようね。また一緒に旅行しよう♡"],
   ];
   for (const [now, ko, ja] of cases) {
     await open(page, now, "");
@@ -190,9 +193,9 @@ test("旅行当日は今日の日付が選ばれ、現在の時間帯に印", as
   await expect(page.locator('[data-period="night"]')).toContainText("현재");
 });
 
-test("旅行後は旅行終了", async ({ page }) => {
+test("旅行後は「우리의 3일」", async ({ page }) => {
   await open(page, "2027-01-05T10:00");
-  await expect(page.getByTestId("countdown")).toContainText("여행 종료");
+  await expect(page.getByTestId("countdown")).toContainText("우리의 3일");
 });
 
 test("タブはハッシュで切り替わり、戻るボタンで戻れる", async ({ page }) => {
@@ -231,7 +234,7 @@ test("Home：初回はHome、タイトル・日付・カウントダウン・3�
   await expect(page.getByTestId("hotel-card")).toBeVisible();
   // 旅行後
   await open(page, "2027-01-05T10:00", "");
-  await expect(page.getByTestId("home-countdown")).toContainText("여행 종료");
+  await expect(page.getByTestId("home-countdown")).toContainText("우리의 3일");
 });
 
 test("Home：旅行期間中は当日の LIVE 画面になる", async ({ page }) => {
@@ -330,6 +333,7 @@ test("縦に長すぎない（日程1日分）", async ({ page }) => {
 test("写真が読み込めなくても色面に切り替わって崩れない", async ({ page }) => {
   await page.unroute(/^https:\/\/[a-z.]*wikimedia\.org\//);
   await page.route(/^https:\/\/[a-z.]*wikimedia\.org\//, (route) => route.abort());
+  await page.route(/\/images\/spots\//, (route) => route.abort());
   await open(page);
   await expect.poll(() => page.locator("[data-photo-fallback]").count()).toBeGreaterThan(2);
   const broken = await page.evaluate(() => [...document.querySelectorAll("img")].filter((i) => i.complete && i.naturalWidth === 0).length);
@@ -350,4 +354,76 @@ test.describe("動きを減らす設定", () => {
     await expect(page.getByTestId("letter-body")).toBeVisible();
     await expect(page.locator(".float-heart")).toHaveCount(0);
   });
+});
+
+test("手紙：カウントダウン横のショートカットから封筒まで移動して開く（封筒の位置は変えない）", async ({ page }) => {
+  await open(page, "2026-12-03T12:00", "");
+  const sc = page.getByTestId("letter-shortcut");
+  await expect(sc).toHaveText("너에게 쓴 편지 ♡");
+  await sc.click();
+  await expect(page.getByTestId("letter-envelope")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("letter-body")).toBeInViewport({ ratio: 0.2 });
+  await page.getByTestId("lang-toggle").getByRole("button", { name: "日本語" }).click();
+  await expect(sc).toHaveText("君への手紙 ♡");
+  // 日程への導線は残っている
+  await expect(page.getByTestId("home-day-1")).toBeAttached();
+});
+
+test("手紙：封筒の中の便箋は白紙ではない（タイトルと罫線）", async ({ page }) => {
+  await open(page, "2026-12-03T12:00", "");
+  await expect(page.getByTestId("letter-envelope").locator(".letter-lines")).toHaveCount(1);
+  await expect(page.getByTestId("letter-envelope")).toContainText("To you, with love");
+});
+
+test("旅行中：日程（LIVE）の最後から手紙を読み返せる", async ({ page }) => {
+  await open(page, "2026-12-29T10:00", "");
+  const toggle = page.getByTestId("letter-revisit-toggle");
+  await toggle.scrollIntoViewIfNeeded();
+  await expect(toggle).toContainText("너에게 쓴 편지 다시 읽기");
+  await toggle.click();
+  await expect(page.getByTestId("letter-body")).toContainText("사랑해 ♡");
+  await page.getByTestId("letter-close").click();
+  await expect(page.getByTestId("letter-body")).toHaveCount(0);
+  // 旅行前の日程ページには出さない
+  await open(page, "2026-12-03T12:00", "#trip");
+  await expect(page.getByTestId("letter-revisit")).toHaveCount(0);
+});
+
+test("LIVE：「今の予定・次の予定」と、現在地を使っていない注記。ひとことの ♡ は二重にならない", async ({ page }) => {
+  await open(page, "2026-12-30T10:00", "");
+  const live = page.getByTestId("live-now");
+  await expect(live).toContainText("지금 일정");
+  await expect(live).toContainText("다음 일정");
+  await expect(page.getByTestId("live-basis")).toContainText("현재 위치는 사용하지 않아요");
+  const msg = await page.getByTestId("daily-message").innerText();
+  expect((msg.match(/♡/g) ?? []).length).toBe(1);
+  await open(page, "2026-12-28T10:00", "");
+  const msg2 = await page.getByTestId("daily-message").innerText();
+  expect((msg2.match(/♡/g) ?? []).length).toBe(1);
+});
+
+test("表紙：12/28 は街と川の写真（原爆ドームはスポットの写真として残る）、12/29 は五重塔", async ({ page }) => {
+  await open(page, "2026-12-03T12:00", "#trip");
+  await page.getByTestId("day-1").click();
+  const cover1 = page.getByTestId("trip-day-1").locator("section img").first();
+  await expect(cover1).toHaveAttribute("src", /hiroshima-river-1280\.webp$/);
+  await expect(page.getByTestId("trip-day-1").getByTestId("chapter-title")).toHaveText("Where my story began.");
+  await expect(page.locator('[data-item="d1-dome"] img')).toHaveAttribute("src", /atomic-bomb-dome-1280\.webp$/);
+  await page.getByTestId("day-2").click();
+  await expect(page.getByTestId("trip-day-2").locator("section img").first()).toHaveAttribute("src", /miyajima-pagoda-1280\.webp$/);
+});
+
+test("写真は自サイトの WebP（Wikimedia へは通信しない）", async ({ page }) => {
+  const external: string[] = [];
+  page.on("request", (r) => {
+    if (/wikimedia\.org/.test(r.url()) && r.resourceType() === "image") external.push(r.url());
+  });
+  await open(page, "2026-12-03T12:00", "#trip");
+  for (const d of [1, 2, 3]) await page.getByTestId(`day-${d}`).click();
+  await page.getByTestId("tab-guide").click();
+  await page.waitForTimeout(500);
+  expect(external).toEqual([]);
+  const imgs = await page.locator("img").evaluateAll((els) => els.map((e) => (e as HTMLImageElement).currentSrc || (e as HTMLImageElement).src));
+  expect(imgs.length).toBeGreaterThan(3);
+  for (const u of imgs) expect(u).toMatch(/\/images\/spots\/[a-z0-9-]+-\d+\.webp$/);
 });

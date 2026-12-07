@@ -61,6 +61,7 @@ type Props = {
 
 const PIN = 28; // ピン同士がこれより近いと少し離す（px）
 const R = 13; // ピンの半径（px）
+const HIT = 24; // ピンの中心からこの距離までのタップはそのピンを選ぶ（px）
 
 const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
   { stops, legs, showLegs, selected, onPin, onBackground, fitIds, fitKey, maxFitZoom, padding, lang, onBasemap, className = "" },
@@ -73,6 +74,8 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
   const lines = useRef<Leaflet.LayerGroup | null>(null);
   const here = useRef<Leaflet.LayerGroup | null>(null);
   const markers = useRef<Map<string, { mk: Leaflet.Marker; w: number }>>(new Map());
+  /** 重なり回避でずらした量（タップ判定に使う） */
+  const offsets = useRef<Map<string, { dx: number; dy: number }>>(new Map());
   const gl = useRef<{ getMaplibreMap: () => { setStyle: (s: StyleSpecification) => void } } | null>(null);
   const baseStyle = useRef<StyleSpecification | null>(null);
   // 最新の値をイベントから参照する
@@ -103,7 +106,22 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
     lines.current = L.layerGroup().addTo(m);
     pins.current = L.layerGroup().addTo(m);
     here.current = L.layerGroup().addTo(m);
-    m.on("click", () => latest.current.onBackground());
+    // ピンの少し外側（見た目の丸から約 11px）をタップしたときも、近いピンを選ぶ（当たり判定 約 48px）。
+    // ピンそのものへのタップは各ピンが受けるので、ここに来るのは「ピンを外したタップ」だけ。
+    // 近くに同じくらいの距離のピンが2つあるときは、誤選択を避けて何も選ばない
+    m.on("click", (e: Leaflet.LeafletMouseEvent) => {
+      const p = e.containerPoint;
+      const ds = latest.current.stops
+        .map((st) => {
+          const c = m.latLngToContainerPoint([st.lat, st.lon]);
+          const o = offsets.current.get(st.id);
+          return { id: st.id, d: Math.hypot(c.x + (o?.dx ?? 0) - p.x, c.y + (o?.dy ?? 0) - p.y) };
+        })
+        .sort((a, b) => a.d - b.d);
+      const [a, b] = ds;
+      if (a && a.d <= HIT && !(b && b.d <= HIT && b.d - a.d < 6)) latest.current.onPin(a.id);
+      else latest.current.onBackground();
+    });
     m.on("zoomend", () => {
       box.current?.setAttribute("data-zoom", String(m.getZoom()));
       layout();
@@ -221,6 +239,7 @@ const LeafletMap = forwardRef<LeafletMapHandle, Props>(function LeafletMap(
           b.dy += (vy / d) * push;
         }
     }
+    offsets.current = new Map(items.map((it) => [it.id, { dx: it.dx, dy: it.dy }]));
     type Box = { l: number; r: number; t: number; b: number };
     const hit = (a: Box, b: Box) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
     const ownBox = new Map<string, Box>(items.map((it) => [it.id, { l: it.x + it.dx - R, r: it.x + it.dx + R, t: it.y + it.dy - R, b: it.y + it.dy + R }]));

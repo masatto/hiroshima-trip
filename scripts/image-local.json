@@ -1,0 +1,514 @@
+{
+ "atomic-bomb-dome": {
+  "w": 1280,
+  "h": 823,
+  "files": [
+   [
+    640,
+    "atomic-bomb-dome-640.webp",
+    41036
+   ],
+   [
+    1280,
+    "atomic-bomb-dome-1280.webp",
+    188094
+   ]
+  ]
+ },
+ "peace-park": {
+  "w": 1280,
+  "h": 720,
+  "files": [
+   [
+    640,
+    "peace-park-640.webp",
+    29762
+   ],
+   [
+    1280,
+    "peace-park-1280.webp",
+    140726
+   ]
+  ]
+ },
+ "peace-museum": {
+  "w": 1280,
+  "h": 562,
+  "files": [
+   [
+    640,
+    "peace-museum-640.webp",
+    22502
+   ],
+   [
+    1280,
+    "peace-museum-1280.webp",
+    95478
+   ]
+  ]
+ },
+ "hiroshima-castle": {
+  "w": 1280,
+  "h": 880,
+  "files": [
+   [
+    640,
+    "hiroshima-castle-640.webp",
+    59186
+   ],
+   [
+    1280,
+    "hiroshima-castle-1280.webp",
+    254768
+   ]
+  ]
+ },
+ "shukkeien": {
+  "w": 1280,
+  "h": 850,
+  "files": [
+   [
+    640,
+    "shukkeien-640.webp",
+    86770
+   ],
+   [
+    1280,
+    "shukkeien-1280.webp",
+    351692
+   ]
+  ]
+ },
+ "orizuru-tower": {
+  "w": 1280,
+  "h": 720,
+  "files": [
+   [
+    640,
+    "orizuru-tower-640.webp",
+    15794
+   ],
+   [
+    1280,
+    "orizuru-tower-1280.webp",
+    65842
+   ]
+  ]
+ },
+ "dreamination": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "dreamination-640.webp",
+    61574
+   ],
+   [
+    1280,
+    "dreamination-1280.webp",
+    200526
+   ]
+  ]
+ },
+ "ujina-port": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "ujina-port-640.webp",
+    50800
+   ],
+   [
+    1280,
+    "ujina-port-1280.webp",
+    182782
+   ]
+  ]
+ },
+ "itsukushima": {
+  "w": 1280,
+  "h": 854,
+  "files": [
+   [
+    640,
+    "itsukushima-640.webp",
+    47718
+   ],
+   [
+    1280,
+    "itsukushima-1280.webp",
+    191844
+   ]
+  ]
+ },
+ "deer": {
+  "w": 1280,
+  "h": 855,
+  "files": [
+   [
+    640,
+    "deer-640.webp",
+    72542
+   ],
+   [
+    1280,
+    "deer-1280.webp",
+    250594
+   ]
+  ]
+ },
+ "misen": {
+  "w": 1280,
+  "h": 853,
+  "files": [
+   [
+    640,
+    "misen-640.webp",
+    83672
+   ],
+   [
+    1280,
+    "misen-1280.webp",
+    373274
+   ]
+  ]
+ },
+ "miyajima-cafe": {
+  "w": 1280,
+  "h": 853,
+  "files": [
+   [
+    640,
+    "miyajima-cafe-640.webp",
+    28210
+   ],
+   [
+    1280,
+    "miyajima-cafe-1280.webp",
+    109964
+   ]
+  ]
+ },
+ "onomichi": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "onomichi-640.webp",
+    57038
+   ],
+   [
+    1280,
+    "onomichi-1280.webp",
+    238722
+   ]
+  ]
+ },
+ "yamato-museum": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "yamato-museum-640.webp",
+    30302
+   ],
+   [
+    1280,
+    "yamato-museum-1280.webp",
+    122750
+   ]
+  ]
+ },
+ "kintaikyo": {
+  "w": 1280,
+  "h": 853,
+  "files": [
+   [
+    640,
+    "kintaikyo-640.webp",
+    46382
+   ],
+   [
+    1280,
+    "kintaikyo-1280.webp",
+    188270
+   ]
+  ]
+ },
+ "okonomiyaki": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "okonomiyaki-640.webp",
+    31222
+   ],
+   [
+    1280,
+    "okonomiyaki-1280.webp",
+    100754
+   ]
+  ]
+ },
+ "tsukemen": {
+  "w": 1280,
+  "h": 956,
+  "files": [
+   [
+    640,
+    "tsukemen-640.webp",
+    32622
+   ],
+   [
+    1280,
+    "tsukemen-1280.webp",
+    94512
+   ]
+  ]
+ },
+ "grilled-oysters": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "grilled-oysters-640.webp",
+    56656
+   ],
+   [
+    1280,
+    "grilled-oysters-1280.webp",
+    178884
+   ]
+  ]
+ },
+ "kaki-goya": {
+  "w": 1280,
+  "h": 851,
+  "files": [
+   [
+    640,
+    "kaki-goya-640.webp",
+    41492
+   ],
+   [
+    1280,
+    "kaki-goya-1280.webp",
+    116824
+   ]
+  ]
+ },
+ "anagomeshi": {
+  "w": 1280,
+  "h": 855,
+  "files": [
+   [
+    640,
+    "anagomeshi-640.webp",
+    31992
+   ],
+   [
+    1280,
+    "anagomeshi-1280.webp",
+    88202
+   ]
+  ]
+ },
+ "momiji-manju": {
+  "w": 1280,
+  "h": 720,
+  "files": [
+   [
+    640,
+    "momiji-manju-640.webp",
+    14386
+   ],
+   [
+    1280,
+    "momiji-manju-1280.webp",
+    91058
+   ]
+  ]
+ },
+ "shirunashi": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "shirunashi-640.webp",
+    80498
+   ],
+   [
+    1280,
+    "shirunashi-1280.webp",
+    286658
+   ]
+  ]
+ },
+ "hiroshima-ramen": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "hiroshima-ramen-640.webp",
+    39460
+   ],
+   [
+    1280,
+    "hiroshima-ramen-1280.webp",
+    128224
+   ]
+  ]
+ },
+ "hondori": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "hondori-640.webp",
+    48994
+   ],
+   [
+    1280,
+    "hondori-1280.webp",
+    171694
+   ]
+  ]
+ },
+ "hiroshima-station": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "hiroshima-station-640.webp",
+    26490
+   ],
+   [
+    1280,
+    "hiroshima-station-1280.webp",
+    94894
+   ]
+  ]
+ },
+ "etajima-island": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "etajima-island-640.webp",
+    44248
+   ],
+   [
+    1280,
+    "etajima-island-1280.webp",
+    151044
+   ]
+  ]
+ },
+ "kure": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "kure-640.webp",
+    18568
+   ],
+   [
+    1280,
+    "kure-1280.webp",
+    59400
+   ]
+  ]
+ },
+ "takehara": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "takehara-640.webp",
+    50402
+   ],
+   [
+    1280,
+    "takehara-1280.webp",
+    210254
+   ]
+  ]
+ },
+ "izakaya": {
+  "w": 960,
+  "h": 1280,
+  "files": [
+   [
+    640,
+    "izakaya-640.webp",
+    32394
+   ],
+   [
+    960,
+    "izakaya-960.webp",
+    64932
+   ]
+  ]
+ },
+ "omotesando": {
+  "w": 1280,
+  "h": 960,
+  "files": [
+   [
+    640,
+    "omotesando-640.webp",
+    36936
+   ],
+   [
+    1280,
+    "omotesando-1280.webp",
+    134890
+   ]
+  ]
+ },
+ "hiroshima-river": {
+  "w": 1280,
+  "h": 851,
+  "files": [
+   [
+    640,
+    "hiroshima-river-640.webp",
+    26530
+   ],
+   [
+    1280,
+    "hiroshima-river-1280.webp",
+    101718
+   ]
+  ]
+ },
+ "miyajima-pagoda": {
+  "w": 1280,
+  "h": 1920,
+  "files": [
+   [
+    640,
+    "miyajima-pagoda-640.webp",
+    96158
+   ],
+   [
+    1280,
+    "miyajima-pagoda-1280.webp",
+    346390
+   ]
+  ]
+ }
+}

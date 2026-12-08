@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isEditingDirty } from "@/components/planner/bus";
 
 /** 新しい版が待機しているときに発火するイベント（画面側で「更新」ボタンを出す） */
 export const SW_WAITING_EVENT = "hiroshima:sw-waiting";
@@ -22,6 +23,7 @@ export function applySwUpdate() {
  * - 開いた直後（操作前）に新しい版が見つかったら、その場で切り替える
  * - しばらく離れていたアプリに戻ったとき（ホーム画面のアプリは再起動されないことがある）も確認して切り替える
  * - 操作中に見つかったときは、画面下の「更新」ボタンで切り替える（入力や表示中のシートを急に消さない）
+ * - 予定の編集中（未保存の変更あり）は自動で切り替えない（ボタンだけ出す）
  */
 const AUTO_APPLY_MS = 10_000;
 const AWAY_MS = 10 * 60 * 1000;
@@ -39,7 +41,7 @@ export default function ServiceWorker() {
     let resumedAt = 0;
     const notify = () => {
       const now = Date.now();
-      if ((!touched && now - loadedAt < AUTO_APPLY_MS) || now - resumedAt < AUTO_APPLY_MS) applySwUpdate();
+      if (!isEditingDirty() && ((!touched && now - loadedAt < AUTO_APPLY_MS) || now - resumedAt < AUTO_APPLY_MS)) applySwUpdate();
       else window.dispatchEvent(new Event(SW_WAITING_EVENT));
     };
 
@@ -71,7 +73,10 @@ export default function ServiceWorker() {
       reg
         ?.update()
         .then(() => {
-          if (away && reg?.waiting && navigator.serviceWorker.controller) applySwUpdate();
+          if (away && reg?.waiting && navigator.serviceWorker.controller) {
+            if (isEditingDirty()) window.dispatchEvent(new Event(SW_WAITING_EVENT));
+            else applySwUpdate();
+          }
         })
         .catch(() => {});
     };

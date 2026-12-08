@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { seedPrivate } from "./fixtures/private";
 
 /**
  * 地図タブ（全画面の地図）のテスト。iPhone 相当の Chromium・WebKit で実行する。
@@ -20,7 +21,8 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-async function open(page: Page, hash = "#map", now = "2026-12-03T12:00", lang: "ko" | "ja" = "ko") {
+/** priv: 架空のホテル・新幹線の非公開情報を登録した状態（ホテルのピンは非公開情報に座標があるときだけ出る） */
+async function open(page: Page, hash = "#map", now = "2026-12-03T12:00", lang: "ko" | "ja" = "ko", priv = false) {
   await page.addInitScript((l) => {
     if (!sessionStorage.getItem("init")) {
       localStorage.clear();
@@ -28,6 +30,7 @@ async function open(page: Page, hash = "#map", now = "2026-12-03T12:00", lang: "
       sessionStorage.setItem("init", "1");
     }
   }, lang);
+  if (priv) await seedPrivate(page);
   await page.goto(`/?now=${now}${hash}`);
   await expect(page.getByTestId(`tab-${hash.slice(1)}`)).toHaveAttribute("aria-current", "page");
 }
@@ -132,7 +135,7 @@ test("ピン → カード（番号・名前・写真・補足・詳細・経路
 });
 
 test("一覧 → カード・ピンが連動、経路は前の地点から Google マップ", async ({ page }) => {
-  await open(page);
+  await open(page, "#map", "2026-12-03T12:00", "ko", true);
   await map(page).getByTestId("day-2").click();
   await page.getByTestId("map-list-open").click();
   const list = page.getByTestId("map-list");
@@ -151,7 +154,8 @@ test("一覧 → カード・ピンが連動、経路は前の地点から Googl
   await expect(route).toHaveAttribute("target", "_blank");
   const href = new URL((await route.getAttribute("href"))!);
   expect(href.origin + href.pathname).toBe("https://www.google.com/maps/dir/");
-  expect(href.searchParams.get("origin")).toBe("宮島桟橋");
+  // 前の地点は日程の順（厳島神社 → 鹿のいる海辺）。訪問順の線も日程の順から作る
+  expect(href.searchParams.get("origin")).toBe("厳島神社");
   expect(href.searchParams.get("destination")).toContain("御笠浜");
   expect(href.searchParams.get("travelmode")).toBe("walking");
   // ほかのピンを選ぶとカードも切り替わる
@@ -164,7 +168,7 @@ test("一覧 → カード・ピンが連動、経路は前の地点から Googl
 });
 
 test("エリア・日付の切り替えで選択がリセットされ、カードとエリアが一致する", async ({ page }) => {
-  await open(page);
+  await open(page, "#map", "2026-12-03T12:00", "ko", true);
   await map(page).getByTestId("day-2").click();
   await pin(page, "itsukushima").click();
   await expect(page.getByTestId("map-card")).toBeVisible();
@@ -337,7 +341,7 @@ test("選択中に拡大・縮小しても、選んだピンは画面内（カ�
 });
 
 test("一覧：ほかのエリアの地点を選ぶと、エリアが切り替わってカードとピンが一致する", async ({ page }) => {
-  await open(page);
+  await open(page, "#map", "2026-12-03T12:00", "ko", true);
   await map(page).getByTestId("day-2").click();
   await expect(map(page)).toHaveAttribute("data-view", "miyajima");
   await page.getByTestId("map-list-open").click();

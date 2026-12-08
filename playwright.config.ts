@@ -13,9 +13,11 @@ export default defineConfig({
     serviceWorkers: "block",
   },
   projects: [
-    { name: "iphone", use: { ...devices["iPhone 13"], browserName: "chromium" } },
-    { name: "iphone-se", use: { ...devices["iPhone SE"], browserName: "chromium" } },
-    { name: "webkit-iphone", use: { ...devices["iPhone 13"] }, testMatch: /(story|live|map)\.spec\.ts/ },
+    // 純粋関数の単体テスト（ブラウザを使わず Node で実行）
+    { name: "unit", testMatch: /unit\/.*\.spec\.ts/ },
+    { name: "iphone", use: { ...devices["iPhone 13"], browserName: "chromium" }, testIgnore: /unit\// },
+    { name: "iphone-se", use: { ...devices["iPhone SE"], browserName: "chromium" }, testIgnore: /unit\// },
+    { name: "webkit-iphone", use: { ...devices["iPhone 13"] }, testMatch: /(story|live|map|planner)\.spec\.ts/ },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 860 } }, testMatch: /story\.spec\.ts/ },
   ],
   webServer: {

@@ -3,7 +3,9 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { getSpot } from "@/data/spots";
-import { GUIDE_SIGHTS, GUIDE_TASTES, OPTIONAL, scheduleRefs } from "@/data/trip";
+import { GUIDE_SIGHTS, GUIDE_TASTES, OPTIONAL } from "@/data/trip";
+import { scheduleRefs } from "@/lib/plan/select";
+import { useTrip } from "@/lib/plan/store";
 import type { L10n } from "@/data/types";
 import { useApp } from "@/i18n/app";
 import { useAnswers } from "@/lib/answers";
@@ -91,7 +93,8 @@ export default function GuideView({ onOpen }: { onOpen: (t: SheetTarget) => void
 function Meta({ id }: { id: string }) {
   const { t } = useApp();
   const spot = getSpot(id)!;
-  const refs = scheduleRefs(id);
+  const { days } = useTrip();
+  const refs = scheduleRefs(days, id);
   if (!refs.length && !spot.winter.needsCheck) return null;
   return (
     <span className="mt-1.5 flex flex-wrap gap-1">

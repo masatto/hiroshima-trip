@@ -3,7 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { distanceM, getPlace, type MapView as View } from "@/data/places";
-import { DAYS, type TripDay } from "@/data/trip";
+import type { TripDay } from "@/data/trip";
+import { DAY_META as DAYS } from "@/lib/plan/select";
 import { useApp } from "@/i18n/app";
 import { useOnline } from "@/lib/online";
 import { getSpot } from "@/data/spots";
@@ -58,7 +59,8 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
   const n = day.index + 1;
   const numbers = useMemo(() => stopNumbers(day), [day]);
   const views = viewsOf(day);
-  const hotel = getPlace("hotel")!;
+  // ホテルは非公開情報に座標が登録されているときだけ地図に出る
+  const hotel = getPlace("hotel");
   const mapRef = useRef<LeafletMapHandle>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
@@ -133,7 +135,8 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
       (pos) => {
         setLocating(false);
         const { latitude: lat, longitude: lon, accuracy } = pos.coords;
-        const center = places[0] ?? hotel;
+        const center = places[0] ?? hotel ?? { lat: 34.39, lon: 132.45 };
+
         if (distanceM({ lat, lon }, center) > FAR_M) return setToast(t.map.locFar);
         mapRef.current?.showLocation(lat, lon, accuracy);
       },
@@ -149,7 +152,7 @@ export default function MapView({ day, todayDay, view, selected, onDay, onView, 
   const subOf = (id: string) => {
     const pl = getPlace(id)!;
     const isHotel = id === "hotel";
-    const dist = pl.view === "city" && !isHotel ? distanceM(hotel, pl) : null;
+    const dist = hotel && pl.view === "city" && !isHotel ? distanceM(hotel, pl) : null;
     const spot = pl.spotId ? getSpot(pl.spotId) : undefined;
     return [
       ...periodsAt(day, id).map((p) => t.periods[p]),

@@ -5,6 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
  * 時刻は ?now=YYYY-MM-DDTHH:mm（日本時間）で固定して、旅行前・旅行中・旅行後の表示を確認する。
  */
 
+import { FAKE_PRIVATE, seedPrivate } from "./fixtures/private";
+
 const PIXEL = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
   "base64",
@@ -110,8 +112,8 @@ test("Home：旅行後はエンディング、写真がないうちは思い出�
   await expect(page.getByTestId("home-ending")).toContainText("Until our next adventure.");
   await expect(page.getByTestId("home-ending")).toContainText("다음에는 우리 어디로 갈까?");
   await expect(page.getByTestId("home-memories")).toHaveCount(0);
-  // 旅行後も日程・確定済みの予定は見られる
-  await expect(page.getByTestId("home-fixed")).toContainText("09:29 → 10:55");
+  // 旅行後も日程・確定済みの予定は見られる（新幹線の時刻は非公開情報のため、未登録なら「時刻は未登録」）
+  await expect(page.getByTestId("home-fixed")).toContainText("시간 미등록");
   await page.getByTestId("home-day-3").click();
   await expect(page.getByTestId("trip-day-3")).toBeVisible();
 });
@@ -145,16 +147,20 @@ test("日付をタップして予定を切り替えられる", async ({ page }) 
   await expect(page.getByTestId("trip-day-3")).toContainText("히로시마성");
 });
 
+// 新幹線の時刻は公開データに含めず、端末内の非公開情報から表示する（R-01）。テストは架空の時刻
 test("確定・予定・当日決定が区別され、新幹線は予約済みの時刻", async ({ page }) => {
   await open(page);
+  await expect(page.locator('[data-item="d1-shinkansen"]')).not.toContainText("→ 1");
+  await seedPrivate(page);
+  await page.reload();
   const shinkansen = page.locator('[data-item="d1-shinkansen"]');
   await expect(shinkansen.locator("[data-status]")).toHaveAttribute("data-status", "fixed");
-  await expect(shinkansen).toContainText("09:29 → 10:55");
+  await expect(shinkansen).toContainText("09:00 → 10:30");
   await expect(shinkansen).toContainText("신오사카 출발 → 히로시마 도착");
   await page.getByTestId("day-3").click();
   const back = page.locator('[data-item="d3-shinkansen"]');
   await expect(back.locator("[data-status]")).toHaveAttribute("data-status", "fixed");
-  await expect(back).toContainText("18:29 → 19:56");
+  await expect(back).toContainText("18:00 → 19:30");
   expect(await page.locator('[data-status="plan"]').count()).toBeGreaterThan(3);
   expect(await page.locator('[data-status="free"]').count()).toBeGreaterThan(0);
 });
@@ -221,8 +227,13 @@ test("Home：初回はHome、タイトル・日付・カウントダウン・3�
   await expect(page.getByTestId("tab-home")).toHaveAttribute("aria-current", "page");
   await expect(home.getByRole("heading", { level: 1 })).toContainText("with you.");
   await expect(page.getByTestId("home-countdown")).toContainText("D-25");
-  await expect(page.getByTestId("home-fixed")).toContainText("09:29 → 10:55");
-  await expect(page.getByTestId("home-fixed")).toContainText("18:29 → 19:56");
+  // 新幹線の時刻・ホテル名は非公開情報（未登録なら出さない。登録すると表示）
+  await expect(page.getByTestId("home-fixed")).toContainText("호텔 (미등록)");
+  await seedPrivate(page);
+  await page.reload();
+  await expect(page.getByTestId("home-fixed")).toContainText("09:00 → 10:30");
+  await expect(page.getByTestId("home-fixed")).toContainText("18:00 → 19:30");
+  await expect(page.getByTestId("home-fixed")).toContainText(FAKE_PRIVATE.hotel.name);
   for (const n of [1, 2, 3]) await expect(page.getByTestId(`home-day-${n}`)).toBeVisible();
   // 各日程へ
   await page.getByTestId("home-day-2").click();
@@ -277,16 +288,25 @@ test("ヒアリングで「興味なし」にした場所はガイドに出な�
   await expect(page.getByTestId("guide-list")).not.toContainText("아나고메시");
 });
 
+// ホテル名・予約ページ・新幹線の時刻は公開データから外し、端末内の非公開情報に（R-01）。テストは架空の値
 test("宿・交通：ホテル情報と予約ページ、外部リンクは新しいタブ", async ({ page }) => {
   await open(page);
   await page.getByTestId("tab-stay").click();
+  // 未登録：名前・予約ページ・経路は出さず、登録の案内
+  await expect(page.getByTestId("hotel-name")).toHaveText("호텔 (미등록)");
+  await expect(page.getByTestId("hotel-booking")).toHaveCount(0);
+  await expect(page.getByTestId("hotel-directions")).toHaveCount(0);
+  await expect(page.getByTestId("private-hint")).toBeVisible();
+  await expect(page.getByTestId("shinkansen-go")).toContainText("시간 미등록");
+  await seedPrivate(page);
+  await page.reload();
   const hotel = page.getByTestId("hotel-card");
-  await expect(hotel).toContainText("퀸테사 호텔 히로시마 가나야마초");
+  await expect(hotel).toContainText(FAKE_PRIVATE.hotel.name);
   await expect(hotel).toContainText("15:00");
-  await expect(hotel).toContainText("11:00");
-  await expect(page.getByTestId("hotel-booking")).toHaveAttribute("href", "https://travel.rakuten.co.jp/HOTEL/196226/196226.html");
-  await expect(page.getByTestId("shinkansen-go")).toContainText("09:29 → 10:55");
-  await expect(page.getByTestId("shinkansen-back")).toContainText("18:29 → 19:56");
+  await expect(hotel).toContainText("10:00");
+  await expect(page.getByTestId("hotel-booking")).toHaveAttribute("href", FAKE_PRIVATE.hotel.bookingUrl);
+  await expect(page.getByTestId("shinkansen-go")).toContainText("09:00 → 10:30");
+  await expect(page.getByTestId("shinkansen-back")).toContainText("18:00 → 19:30");
   await expect(page.getByTestId("shinkansen-card")).not.toContainText("미정");
   const bad = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLAnchorElement>('a[href^="http"]')]

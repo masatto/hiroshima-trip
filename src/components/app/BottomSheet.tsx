@@ -4,6 +4,7 @@ import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useApp } from "@/i18n/app";
 import { IconClose } from "./Icons";
+import { ownCancel } from "@/components/planner/ui";
 
 /**
  * ボトムシートの枠（ネイティブ <dialog>：フォーカス管理・Esc・背面の不活性化はブラウザ任せ）。
@@ -53,7 +54,10 @@ export default function BottomSheet({
       ref={ref}
       className="sheet"
       aria-labelledby={labelledBy}
-      onClose={onClose}
+      onClose={(e) => {
+        // 入れ子のダイアログ（シートの中の確認など）が閉じたときは、このシートは閉じない（React の合成イベントは親へ伝わる）
+        if (ownCancel(e)) onClose();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

@@ -208,6 +208,42 @@ dialog.sheet {
   color: var(--color-ink-1);
   overflow: hidden;
 }
+/* 予定編集の全画面（ネイティブ <dialog>）。キーボード表示時も保存ボタンが隠れないよう dvh で高さを決める */
+dialog.fullscreen {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 640px;
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 0;
+  border: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink-1);
+  overflow: hidden;
+}
+dialog.fullscreen::backdrop {
+  background: rgba(22, 21, 20, 0.45);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.fullscreen[open] {
+    animation: fade-in 0.2s ease;
+  }
+}
+/* お知らせ（popover の最上位レイヤーで、開いているダイアログより手前に出す） */
+.toast-pop {
+  position: fixed;
+  inset: auto 0 calc(5.6rem + env(safe-area-inset-bottom)) 0;
+  margin: 0 auto;
+  width: min(560px, calc(100% - 2rem));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  z-index: 80;
+}
+.toast-pop:not([data-open]) {
+  display: none;
+}
 dialog.sheet::backdrop {
   background: rgba(22, 21, 20, 0.38);
 }

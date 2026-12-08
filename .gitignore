@@ -47,4 +47,5 @@ next-env.d.ts
 # 調査・レビュー資料（公開リポジトリ・本番に含めない。必要なら別途保管）
 /review/
 /review-final/
+/review-dynamic/
 /review*.zip

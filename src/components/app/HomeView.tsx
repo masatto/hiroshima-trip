@@ -1,7 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { DAYS, HOTEL, SHINKANSEN, trainRoute, trainTime, type TripDay } from "@/data/trip";
+import { TRAIN_ROUTES, trainRoute, type TripDay } from "@/data/trip";
+import { timeLabel } from "@/lib/plan/select";
+import { useTrip } from "@/lib/plan/store";
 import { useApp } from "@/i18n/app";
 import { assetPath } from "@/lib/assetPath";
 import type { TripPhase } from "@/lib/time";
@@ -21,7 +23,7 @@ function highlights(day: TripDay, tx: (v: { ja: string; ko: string }) => string)
   const out: string[] = [];
   for (const p of day.periods)
     for (const it of p.items)
-      if (it.spotId && it.status !== "free") {
+      if (it.spotId && it.status !== "free" && it.state !== "cancelled") {
         const name = tx(it.title).replace(/[（(].*?[）)]/g, "").trim();
         if (!out.includes(name)) out.push(name);
       }
@@ -30,8 +32,18 @@ function highlights(day: TripDay, tx: (v: { ja: string; ko: string }) => string)
 
 export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | null; onDay: (n: number) => void; onStay: () => void }) {
   const { t, tx, lang } = useApp();
+  const { days: DAYS, priv, plan } = useTrip();
   const reduce = useReducedMotion();
   const after = phase?.kind === "after";
+  // 確定している予定：新幹線（時刻は非公開情報）とホテル（名前は非公開情報）
+  const trains = (
+    [
+      ["train-go", TRAIN_ROUTES.go, priv?.trains.go, t.stay.go],
+      ["train-back", TRAIN_ROUTES.back, priv?.trains.back, t.stay.back],
+    ] as const
+  ).filter(([ref]) => plan.items.some((i) => i.privateRef === ref && i.placement === "scheduled" && i.state !== "cancelled"));
+  const checkIn = priv?.hotel.checkIn || plan.items.find((i) => i.id === "d1-checkin")?.start || "";
+  const checkOut = priv?.hotel.checkOut || plan.items.find((i) => i.id === "d3-checkout")?.end || "";
   const fade = (i: number) =>
     reduce
       ? {}
@@ -232,26 +244,33 @@ export default function HomeView({ phase, onDay, onStay }: { phase: TripPhase | 
             {t.home.fixed}
           </h2>
           <dl className="mt-3 border-t border-ink-1 text-[13.5px]" data-testid="home-fixed">
-            {[SHINKANSEN.go, SHINKANSEN.back].map((tr, i) => (
-              <div key={tr.date} className="flex items-baseline gap-4 border-b border-hair py-3.5">
-                <dt className="w-[4.5rem] flex-none text-[12px] text-ink-2">
-                  {t.stay.shinkansen}
-                  <span className="font-latin block text-ink-1">{tr.date.slice(5).replace("-", ".")}</span>
-                </dt>
-                <dd className="min-w-0 flex-1">
-                  <span className="font-latin block text-[17px] font-semibold tracking-[-0.01em]">{tx(trainTime(tr))}</span>
-                  <span className="block text-[12px] text-ink-2">
-                    {i === 0 ? t.stay.go : t.stay.back} · {tx(trainRoute(tr))}
-                  </span>
-                </dd>
-              </div>
-            ))}
+            {trains.map(([ref, tr, info, label]) => {
+              const time = timeLabel(info?.dep, info?.arr, true);
+              return (
+                <div key={ref} className="flex items-baseline gap-4 border-b border-hair py-3.5">
+                  <dt className="w-[4.5rem] flex-none text-[12px] text-ink-2">
+                    {t.stay.shinkansen}
+                    <span className="font-latin block text-ink-1">{tr.date.slice(5).replace("-", ".")}</span>
+                  </dt>
+                  <dd className="min-w-0 flex-1">
+                    {time ? (
+                      <span className="font-latin block text-[17px] font-semibold tracking-[-0.01em]">{tx(time)}</span>
+                    ) : (
+                      <span className="block text-[13.5px] text-ink-3">{t.stay.timeUnregistered}</span>
+                    )}
+                    <span className="block text-[12px] text-ink-2">
+                      {label} · {tx(trainRoute(tr))}
+                    </span>
+                  </dd>
+                </div>
+              );
+            })}
             <div className="flex items-baseline gap-4 border-b border-hair py-3.5">
               <dt className="w-[4.5rem] flex-none text-[12px] text-ink-2">{t.stay.hotel}</dt>
               <dd className="min-w-0 flex-1">
-                <span className="block font-semibold">{tx(HOTEL.name)}</span>
+                <span className="block font-semibold">{priv?.hotel.name || t.stay.hotelUnregistered}</span>
                 <span className="block text-[12px] text-ink-2">
-                  {t.stay.checkIn} {tx(HOTEL.checkIn).split("〜")[0].split("~")[0]} · {t.stay.checkOut} {tx(HOTEL.checkOut)}
+                  {t.stay.checkIn} {checkIn.split(/[〜~]/)[0]} · {t.stay.checkOut} {checkOut}
                 </span>
               </dd>
             </div>

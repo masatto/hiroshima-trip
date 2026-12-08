@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { DAYS } from "@/data/trip";
+import { DAY_META as DAYS } from "@/lib/plan/select";
 import { useApp } from "@/i18n/app";
 import { IconGuide, IconHomeTab, IconMap, IconStay, IconTrip } from "./Icons";
 

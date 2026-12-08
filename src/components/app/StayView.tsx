@@ -1,54 +1,91 @@
 "use client";
 
 import Link from "next/link";
-import { directionsUrl, HOTEL, mapsSearchUrl, SHINKANSEN, trainRoute, trainTime } from "@/data/trip";
+import { directionsUrl, mapsSearchUrl, TRAIN_ROUTES, trainRoute } from "@/data/trip";
 import { useApp } from "@/i18n/app";
+import { hotelQuery, timeLabel } from "@/lib/plan/select";
+import { useTrip } from "@/lib/plan/store";
 import { IconArrow, IconExternal, IconFerry, IconTaxi, IconTram } from "./Icons";
 
-export default function StayView({ onFerry }: { onFerry: () => void }) {
+/**
+ * 宿・交通。ホテル名・住所・座標・予約ページ・新幹線の時刻は公開データに含めず、
+ * この端末に登録した非公開情報（src/lib/plan/private）だけを表示する。
+ */
+export default function StayView({ onFerry, onPrivate }: { onFerry: () => void; onPrivate: () => void }) {
   const { t, tx } = useApp();
+  const { priv, plan } = useTrip();
   const localIcons = [IconTram, IconTram, IconFerry, IconTaxi];
+  const hotel = priv?.hotel ?? {};
+  const query = hotelQuery(priv);
+  // 予定のチェックイン・チェックアウト（公開の一般的な時刻）。非公開情報に登録があればそちらを表示
+  const checkInItem = plan.items.find((i) => i.id === "d1-checkin");
+  const checkOutItem = plan.items.find((i) => i.id === "d3-checkout");
+  const checkIn = hotel.checkIn || checkInItem?.start || "";
+  const checkOut = hotel.checkOut || checkOutItem?.end || "";
+  const [ciMain, ...ciRest] = checkIn.split(/(?=[〜~])/);
 
   return (
     <div className="px-4 pt-4 sm:px-0">
       {/* ホテル */}
       <section aria-labelledby="hotel-title" data-testid="hotel-card">
-        <Label>{t.stay.hotel}</Label>
-        <h2 id="hotel-title" className="mt-1.5 text-[21px] font-semibold leading-snug tracking-[-0.01em]">
-          {tx(HOTEL.name)}
+        <div className="flex items-center justify-between gap-3">
+          <Label>{t.stay.hotel}</Label>
+          {priv && (
+            <span className="rounded-full bg-ink-1/[0.06] px-2 py-0.5 text-[12px] font-medium text-ink-2" data-testid="private-badge">
+              {t.stay.privateBadge}
+            </span>
+          )}
+        </div>
+        <h2 id="hotel-title" className="mt-1.5 text-[21px] font-semibold leading-snug tracking-[-0.01em]" data-testid="hotel-name">
+          {hotel.name || t.stay.hotelUnregistered}
         </h2>
-        <p className="mt-0.5 text-[12.5px] text-ink-2">{tx(HOTEL.nights)}</p>
+        <p className="mt-0.5 text-[12.5px] text-ink-2">12/28 — 12/30 · {t.stay.nightsOf(2)}</p>
 
         <dl className="mt-4 grid grid-cols-2 overflow-hidden rounded-[18px] bg-surface">
           <div className="p-4">
             <dt className="text-[12px] font-medium text-ink-3">{t.stay.checkIn}</dt>
-            <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{tx(HOTEL.checkIn).split(/[〜~]/)[0]}</dd>
-            <dd className="mt-1.5 text-[12px] text-ink-2">{tx(HOTEL.checkIn).replace(/^[^〜~]*/, "")}</dd>
+            <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{ciMain || "—"}</dd>
+            {ciRest.length > 0 && <dd className="mt-1.5 text-[12px] text-ink-2">{ciRest.join("")}</dd>}
           </div>
           <div className="border-l border-hair p-4">
             <dt className="text-[12px] font-medium text-ink-3">{t.stay.checkOut}</dt>
-            <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{tx(HOTEL.checkOut)}</dd>
+            <dd className="font-latin mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em]">{checkOut || "—"}</dd>
           </div>
         </dl>
 
-        <dl className="mt-1 text-[13.5px]">
-          <Row label={t.stay.address}>{tx(HOTEL.address)}</Row>
-          <Row label={t.stay.access}>{tx(HOTEL.access)}</Row>
-        </dl>
-        <ul className="mt-2 space-y-0.5 text-[12.5px] leading-relaxed text-ink-3">
-          <li>※ {tx(HOTEL.timeNote)}</li>
-          <li>※ {tx(HOTEL.luggageNote)}</li>
-        </ul>
+        {(hotel.address || hotel.access || hotel.note) && (
+          <dl className="mt-1 text-[13.5px]">
+            {hotel.address && <Row label={t.stay.address}>{hotel.address}</Row>}
+            {hotel.access && <Row label={t.stay.access}>{hotel.access}</Row>}
+            {hotel.note && <Row label="※">{hotel.note}</Row>}
+          </dl>
+        )}
+        {!priv && <p className="mt-3 text-[12.5px] leading-relaxed text-ink-2" data-testid="private-hint">{t.stay.privateHint}</p>}
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <Action href={directionsUrl(HOTEL.mapQuery)} primary testid="hotel-directions">
-            {t.sheet.route}
-          </Action>
-          <Action href={mapsSearchUrl(HOTEL.mapQuery)}>{t.sheet.maps}</Action>
-          <Action href={HOTEL.bookingUrl} testid="hotel-booking">
-            {t.stay.booking}
-          </Action>
-        </div>
+        {query ? (
+          <div className={`mt-4 grid gap-2 ${hotel.bookingUrl ? "grid-cols-3" : "grid-cols-2"}`}>
+            <Action href={directionsUrl(query)} primary testid="hotel-directions">
+              {t.sheet.route}
+            </Action>
+            <Action href={hotel.mapsUrl || mapsSearchUrl(query)}>{t.sheet.maps}</Action>
+            {hotel.bookingUrl && (
+              <Action href={hotel.bookingUrl} testid="hotel-booking">
+                {t.stay.booking}
+              </Action>
+            )}
+          </div>
+        ) : (
+          <p className="mt-3 text-[12px] text-ink-3" data-testid="hotel-need">{t.stay.needHotel}</p>
+        )}
+        <button
+          type="button"
+          onClick={onPrivate}
+          className="press mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-hair bg-surface text-[13px] font-semibold"
+          data-testid="open-private"
+        >
+          {priv ? t.stay.privateEditShort : t.stay.privateEdit}
+          <IconArrow className="h-3.5 w-3.5" />
+        </button>
       </section>
 
       {/* 新幹線 */}
@@ -60,28 +97,38 @@ export default function StayView({ onFerry }: { onFerry: () => void }) {
         <ul className="mt-3 overflow-hidden rounded-[18px] bg-surface">
           {(
             [
-              [t.stay.go, SHINKANSEN.go],
-              [t.stay.back, SHINKANSEN.back],
+              [t.stay.go, TRAIN_ROUTES.go, priv?.trains.go],
+              [t.stay.back, TRAIN_ROUTES.back, priv?.trains.back],
             ] as const
-          ).map(([label, tr], i) => (
-            <li
-              key={label}
-              className={`flex items-center justify-between gap-3 px-4 py-3.5 ${i ? "border-t border-hair" : ""}`}
-              data-testid={i ? "shinkansen-back" : "shinkansen-go"}
-            >
-              <span className="min-w-0 text-[13.5px]">
-                <span className="font-latin mr-2 font-semibold">{tr.date.slice(5).replace("-", ".")}</span>
-                <span className="text-ink-2">{label}</span>
-                <span className="mt-0.5 block text-[12px] text-ink-3">{tx(trainRoute(tr))}</span>
-              </span>
-              <span className="flex flex-none flex-col items-end">
-                <span className="font-latin text-[15px] font-semibold">{tx(trainTime(tr))}</span>
-                <span className="mt-1 inline-flex h-[20px] items-center rounded-full bg-ink-1 px-1.5 text-[12px] font-semibold text-white">
-                  {t.status.fixed}
+          ).map(([label, tr, info], i) => {
+            const time = timeLabel(info?.dep, info?.arr, true);
+            return (
+              <li
+                key={label}
+                className={`flex items-center justify-between gap-3 px-4 py-3.5 ${i ? "border-t border-hair" : ""}`}
+                data-testid={i ? "shinkansen-back" : "shinkansen-go"}
+              >
+                <span className="min-w-0 text-[13.5px]">
+                  <span className="font-latin mr-2 font-semibold">{tr.date.slice(5).replace("-", ".")}</span>
+                  <span className="text-ink-2">{label}</span>
+                  <span className="mt-0.5 block text-[12px] text-ink-3">
+                    {tx(trainRoute(tr))}
+                    {info?.name && ` · ${info.name}`}
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
+                <span className="flex flex-none flex-col items-end">
+                  {time ? (
+                    <span className="font-latin text-[15px] font-semibold">{tx(time)}</span>
+                  ) : (
+                    <span className="text-[12.5px] text-ink-3">{t.stay.timeUnregistered}</span>
+                  )}
+                  <span className="mt-1 inline-flex h-[20px] items-center rounded-full bg-ink-1 px-1.5 text-[12px] font-semibold text-white">
+                    {t.status.fixed}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
         </ul>
         <p className="mt-2 text-[12px] leading-relaxed text-ink-2">{t.stay.shinkansenNote}</p>
       </section>

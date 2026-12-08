@@ -1,5 +1,6 @@
 import { getPlace } from "@/data/places";
-import { dayStops, type PeriodId, type TripDay } from "@/data/trip";
+import type { PeriodId, TripDay } from "@/data/trip";
+import { dayStops } from "@/lib/plan/select";
 
 /** その日の地点番号（ホテルは番号なしの「H」）。日程と地図で同じ番号を使う */
 export function stopNumbers(day: TripDay): Map<string, number> {

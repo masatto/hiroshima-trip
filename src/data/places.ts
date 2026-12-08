@@ -2,7 +2,7 @@ import type { L10n } from "./types";
 
 /**
  * 地図に表示する地点。
- * 座標は国土地理院の地図（標準地図）と住所検索で確認した値（ホテルは住所「中区銀山町10-17」の位置）。
+ * 座標は国土地理院の地図（標準地図）と住所検索で確認した値。
  * 入口や建物の中心とは数十m程度ずれることがある。
  */
 export type MapView = "city" | "miyajima";
@@ -27,17 +27,7 @@ export type Place = {
 
 export const PLACES: Place[] = [
   // ── 広島市内 ──
-  {
-    id: "hotel",
-    view: "city",
-    kind: "hotel",
-    lat: 34.391933,
-    lon: 132.46698,
-    name: { ja: "ホテル（銀山町）", ko: "호텔 (가나야마초)" },
-    short: { ja: "ホテル", ko: "호텔" },
-    major: true,
-    mapQuery: "クインテッサホテル広島銀山町",
-  },
+  // ホテルは公開データに入れない（端末内の非公開情報に座標があれば setPlaceOverlay で重ねる）
   {
     id: "station",
     view: "city",
@@ -224,7 +214,26 @@ export const PLACES: Place[] = [
   },
 ];
 
-export const getPlace = (id: string) => PLACES.find((p) => p.id === id);
+/**
+ * 公開データにない地点（利用者が追加した地点、非公開情報のホテル）を重ねる。
+ * 旅行計画のストアが計画・非公開情報を読み込んだ・変更したときに更新する（src/lib/plan/store.ts）。
+ */
+let overlay = new Map<string, Place>();
+export function setPlaceOverlay(places: Place[]) {
+  overlay = new Map(places.map((p) => [p.id, p]));
+}
+
+export const getPlace = (id: string): Place | undefined => overlay.get(id) ?? PLACES.find((p) => p.id === id);
+
+/** 公開データ＋重ねた地点 */
+export const allPlaces = (): Place[] => [...PLACES, ...overlay.values()];
+
+/** 宮島（島と宮島口）付近なら宮島の地図、それ以外は市内の地図 */
+export const viewForCoords = (lat: number, lon: number): MapView =>
+  lat > 34.24 && lat < 34.33 && lon > 132.26 && lon < 132.345 ? "miyajima" : "city";
+
+/** 広島市中心部から遠すぎる地点（地図に出さない） */
+export const isFarAway = (lat: number, lon: number) => distanceM({ lat, lon }, { lat: 34.39, lon: 132.45 }) > 60_000;
 
 /** 2地点間の直線距離（m） */
 export function distanceM(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {

@@ -1,13 +1,17 @@
 "use client";
 
-import { getPlace, PLACES } from "@/data/places";
+import { allPlaces, getPlace } from "@/data/places";
 import { getSpot } from "@/data/spots";
-import { directionsUrl, HOTEL, mapsSearchUrl, scheduleRefs } from "@/data/trip";
+import { directionsUrl, mapsSearchUrl } from "@/data/trip";
+import { hotelQuery, scheduleRefs } from "@/lib/plan/select";
+import { useTrip } from "@/lib/plan/store";
 import { useApp } from "@/i18n/app";
 import BottomSheet from "./BottomSheet";
 import { IconArrow, IconTide } from "./Icons";
 import Photo from "./Photo";
 import { Action } from "./StayView";
+import { openEditor } from "@/components/planner/bus";
+import { usePlannerText } from "@/i18n/planner";
 
 export type SheetTarget = { spotId?: string; placeId?: string } | null;
 
@@ -31,11 +35,14 @@ export default function Sheet({
   onTide: () => void;
 }) {
   const { t, tx } = useApp();
-  const place = target?.placeId ? getPlace(target.placeId) : target?.spotId ? PLACES.find((p) => p.spotId === target.spotId) : undefined;
+  const { days, priv } = useTrip();
+  const place = target?.placeId ? getPlace(target.placeId) : target?.spotId ? allPlaces().find((p) => p.spotId === target.spotId) : undefined;
   const spot = getSpot(target?.spotId ?? place?.spotId ?? "");
-  const isHotel = place?.id === "hotel";
-  const query = spot?.mapQuery ?? place?.mapQuery ?? "";
-  const refs = spot ? scheduleRefs(spot.id) : [];
+  const isHotel = target?.placeId === "hotel";
+  const hotel = priv?.hotel;
+  const query = spot?.mapQuery ?? (isHotel ? hotelQuery(priv) : place?.mapQuery) ?? "";
+  const refs = spot ? scheduleRefs(days, spot.id) : [];
+  const p = usePlannerText();
 
   return (
     <BottomSheet open={!!target} onClose={onClose} labelledBy="sheet-title" testId="detail-sheet" overPhoto={!!spot}>
@@ -47,7 +54,7 @@ export default function Sheet({
             <div className="px-5 pt-5">
               {spot && <p className="text-[12.5px] text-ink-3">{tx(spot.area)}</p>}
               <h2 id="sheet-title" className="mt-0.5 text-[22px] font-semibold leading-snug tracking-[-0.01em]">
-                {spot ? tx(spot.name) : place ? tx(place.name) : ""}
+                {spot ? tx(spot.name) : isHotel ? hotel?.name || t.stay.hotel : place ? tx(place.name) : ""}
               </h2>
 
               {refs.length > 0 && (
@@ -77,13 +84,17 @@ export default function Sheet({
                 </>
               )}
 
-              {isHotel && (
-                <dl className="mt-3 text-[13.5px]">
-                  <Row label={t.stay.address}>{tx(HOTEL.address)}</Row>
-                  <Row label={t.stay.checkIn}>{tx(HOTEL.checkIn)}</Row>
-                  <Row label={t.stay.checkOut}>{tx(HOTEL.checkOut)}</Row>
-                </dl>
-              )}
+              {/* ホテルの詳細は端末内の非公開情報（未登録なら案内だけ） */}
+              {isHotel &&
+                (hotel && (hotel.address || hotel.checkIn || hotel.checkOut) ? (
+                  <dl className="mt-3 text-[13.5px]">
+                    {hotel.address && <Row label={t.stay.address}>{hotel.address}</Row>}
+                    {hotel.checkIn && <Row label={t.stay.checkIn}>{hotel.checkIn}</Row>}
+                    {hotel.checkOut && <Row label={t.stay.checkOut}>{hotel.checkOut}</Row>}
+                  </dl>
+                ) : (
+                  !hotel?.name && <p className="mt-3 text-[13px] leading-relaxed text-ink-2" data-testid="hotel-unregistered">{t.stay.privateHint}</p>
+                ))}
 
               {query && (
                 <div className="mt-5 grid grid-cols-2 gap-2">
@@ -92,7 +103,28 @@ export default function Sheet({
                   </Action>
                   <Action href={mapsSearchUrl(query)}>{t.sheet.maps}</Action>
                   {spot?.officialUrl && <Action href={spot.officialUrl}>{t.sheet.official}</Action>}
-                  {isHotel && <Action href={HOTEL.bookingUrl}>{t.stay.booking}</Action>}
+                  {isHotel && hotel?.bookingUrl && <Action href={hotel.bookingUrl}>{t.stay.booking}</Action>}
+                </div>
+              )}
+              {/* 予定に追加・候補に保存（その場で保存。取り消しつき） */}
+              {spot && (
+                <div className="mt-2 grid grid-cols-2 gap-2" data-testid="sheet-plan-actions">
+                  <button
+                    type="button"
+                    onClick={() => openEditor({ kind: "add-spot", spotId: spot.id, placeId: place?.id })}
+                    className="press flex min-h-11 items-center justify-center rounded-full border border-hair bg-surface text-[13px] font-semibold"
+                    data-testid="sheet-add-plan"
+                  >
+                    ＋ {p.addToPlan}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditor({ kind: "add-spot", spotId: spot.id, placeId: place?.id, candidate: true })}
+                    className="press flex min-h-11 items-center justify-center rounded-full border border-hair bg-surface text-[13px] font-semibold"
+                    data-testid="sheet-add-candidate"
+                  >
+                    {p.saveCandidate}
+                  </button>
                 </div>
               )}
               {spot && TIDE_SPOTS.has(spot.id) && (

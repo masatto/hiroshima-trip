@@ -21,7 +21,7 @@ export type ExploreArea = {
 };
 
 export const EXPLORE_AREAS: ExploreArea[] = [
-  { id: "hotel", name: { ja: "ホテル周辺（銀山町）", ko: "호텔 주변 (가나야마초)" }, q: "広島 銀山町", lat: 34.3921, lon: 132.4691 },
+  { id: "hacchobori", name: { ja: "八丁堀・流川", ko: "핫초보리·나가레카와" }, q: "広島 八丁堀", lat: 34.3935, lon: 132.4637 },
   { id: "station", name: { ja: "広島駅", ko: "히로시마역" }, q: "広島駅", lat: 34.3975, lon: 132.4755 },
   { id: "hondori", name: { ja: "本通・八丁堀", ko: "혼도리·핫초보리" }, q: "広島 本通", lat: 34.3935, lon: 132.4588 },
   { id: "peace", name: { ja: "平和記念公園", ko: "평화기념공원" }, q: "平和記念公園", lat: 34.3927, lon: 132.4525 },

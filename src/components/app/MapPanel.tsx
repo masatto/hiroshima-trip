@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getPlace, type MapView, type Place } from "@/data/places";
-import { DAYS } from "@/data/trip";
+import { useTrip } from "@/lib/plan/store";
 import { useApp } from "@/i18n/app";
 import { IconArrow } from "./Icons";
 import { stopNumbers } from "./stops";
@@ -231,7 +231,8 @@ export default function MapPanel({
     return () => ro.disconnect();
   }, []);
 
-  const d = DAYS[day - 1];
+  const { days } = useTrip();
+  const d = days[day - 1];
   const numbers = useMemo(() => stopNumbers(d), [d]);
   const places = useMemo(() => {
     const ids = new Set<string>([...numbers.keys()]);

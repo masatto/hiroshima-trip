@@ -3,6 +3,7 @@ import { EXPLORE_AREAS, EXPLORE_CATEGORIES, exploreQuery, nearestArea } from "..
 import { FERRY_OPERATORS, ferryStatus } from "../src/data/ferry";
 import { parseJmaLine, TIDE_DAYS, tideAt } from "../src/data/tide";
 import { weatherFixture } from "./fixtures/weather";
+import { seedPrivate } from "./fixtures/private";
 
 /**
  * 旅行当日モード・周辺検索・天気・潮位・フェリー・オフラインのテスト。
@@ -123,13 +124,16 @@ test("旅行後は通常表示に戻る", async ({ page }) => {
   await expect(page.getByTestId("weather")).toHaveCount(0);
 });
 
+// 新幹線の時刻は非公開情報（R-01）。テストでは架空の時刻（復路 18:00 発）を登録して確認する
 test("最終日：ホテルではなく広島駅への経路、新幹線の発車後は出さない", async ({ page }) => {
   await setup(page, "2026-12-30T17:00");
+  await seedPrivate(page);
+  await page.reload();
   const live = page.getByTestId("live-panel");
   await expect(live.getByTestId("live-hotel")).toHaveCount(0);
   await expect(live.getByTestId("live-station")).toHaveAttribute("href", /maps\/dir\/\?api=1&destination=.*%E5%BA%83%E5%B3%B6%E9%A7%85/);
   await expect(live.getByTestId("live-station")).toContainText("히로시마역으로");
-  await page.clock.fastForward("01:35:00"); // 18:35
+  await page.clock.fastForward("01:05:00"); // 18:05（架空の発車時刻 18:00 の後）
   await expect(live.getByTestId("live-station")).toHaveCount(0);
   await expect(live.getByTestId("live-explore")).toBeVisible();
 });
@@ -193,15 +197,20 @@ test("シートを閉じてすぐ別のシートを開いても、開いたま�
 
 test("当日：天気・いま／次・ホテルへの経路・周辺検索", async ({ page }) => {
   await setup(page, "2026-12-28T10:00");
+  // ホテルの経路は非公開情報を登録したときだけ（未登録では出さない）
+  await expect(page.getByTestId("live-panel").getByTestId("live-hotel")).toHaveCount(0);
+  await seedPrivate(page);
+  await page.reload();
   const live = page.getByTestId("live-panel");
   await expect(live.getByTestId("weather")).toHaveAttribute("data-state", "ok");
   await expect(live.getByTestId("weather-now")).toHaveText("8°");
   await expect(live.getByTestId("weather-updated")).toContainText("Open-Meteo.com");
   await expect(live.getByTestId("live-now")).toContainText("지금 일정");
-  await expect(live.getByTestId("live-hotel")).toHaveAttribute("href", /maps\/dir\/\?api=1&destination=.*%E9%8A%80%E5%B1%B1%E7%94%BA/);
+  await expect(live.getByTestId("live-hotel")).toHaveAttribute("href", new RegExp(`destination=${encodeURIComponent("テスト用ホテル")}`));
   await live.getByTestId("live-explore").click();
   await expect(page.getByTestId("tool-sheet")).toBeVisible();
-  await expect(page.getByTestId("explore-areas").locator('[data-area="hotel"]')).toHaveAttribute("aria-pressed", "true");
+  // ホテル周辺のエリアは所在地が分かるため公開データから外した（R-01）。12/28 は八丁堀・流川
+  await expect(page.getByTestId("explore-areas").locator('[data-area="hacchobori"]')).toHaveAttribute("aria-pressed", "true");
   expect(weatherCalls).toBe(1);
 });
 

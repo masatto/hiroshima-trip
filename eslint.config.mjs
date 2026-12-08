@@ -21,6 +21,7 @@ const eslintConfig = [
       // 調査・レビュー資料（アプリ本体ではない。撮影・計測用のスクリプトを含む）
       "review/**",
       "review-final/**",
+      "review-dynamic/**",
     ],
   },
 ];

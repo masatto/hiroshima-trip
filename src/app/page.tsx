@@ -15,10 +15,14 @@ import { viewsOf } from "@/components/app/stops";
 import { type Tool } from "@/components/app/TodayBlocks";
 import ToolSheet from "@/components/app/ToolSheet";
 import TripView from "@/components/app/TripView";
+import { openEditor } from "@/components/planner/bus";
+import PlannerHost from "@/components/planner/PlannerHost";
 import { FERRY_DATE } from "@/data/ferry";
 import { TIDE_DATE } from "@/data/tide";
 import { getPlace, type MapView as View } from "@/data/places";
-import { DAYS, dayStops } from "@/data/trip";
+import type { TripDay } from "@/data/trip";
+import { dayStops } from "@/lib/plan/select";
+import { useTrip } from "@/lib/plan/store";
 import { useApp } from "@/i18n/app";
 import {
   getPeriodNow,
@@ -39,11 +43,15 @@ const isSheetEntry = () =>
   !!(history.state as Record<string, unknown> | null)?.[SHEET_STATE];
 
 /** その日の地図で最初に見せるエリア（宮島がある日は宮島） */
-const defaultView = (day: number): View =>
-  viewsOf(DAYS[day - 1]).has("miyajima") ? "miyajima" : "city";
+const defaultView = (day: TripDay): View =>
+  viewsOf(day).has("miyajima") ? "miyajima" : "city";
 
 export default function Home() {
   const { setLang } = useApp();
+  // 旅行計画（端末の保存データ。なければ初期計画）。日程・地図・LIVE・ホームで共通
+  const { days: DAYS } = useTrip();
+  const daysRef = useRef(DAYS);
+  daysRef.current = DAYS;
   const reduce = useReducedMotion();
   const clock = useNow();
   const phase = clock ? getTripPhase(clock.now) : null;
@@ -80,7 +88,7 @@ export default function Home() {
   useEffect(() => {
     if (!todayDay) return;
     setDay(todayDay);
-    setView(defaultView(todayDay));
+    setView(defaultView(daysRef.current[todayDay - 1]));
   }, [todayDay]);
 
   // （なし）=Home / #trip / #map / #guide / #stay（戻るボタンでタブを戻れる）
@@ -132,16 +140,17 @@ export default function Home() {
       setDir(n > day ? 1 : -1);
       setDay(n);
       setSelected(null);
-      setView(defaultView(n));
+      setView(defaultView(DAYS[n - 1]));
       if (tab === "trip") window.scrollTo({ top: 0, behavior: "auto" });
     },
-    [day, tab],
+    [day, tab, DAYS],
   );
 
   /** 地図タブで地点を表示する（日程・詳細シートから） */
   const showOnMap = useCallback(
     (placeId?: string, preferDay?: number) => {
       const day = dayRef.current;
+      const DAYS = daysRef.current;
       if (placeId) {
         const has = (n: number) =>
           dayStops(DAYS[n - 1]).includes(placeId) || placeId === "hotel";
@@ -158,7 +167,7 @@ export default function Home() {
         if (pl) setView(pl.view);
         setSelected(placeId);
       } else {
-        setView((v) => (viewsOf(DAYS[day - 1]).has(v) ? v : defaultView(day)));
+        setView((v) => (viewsOf(DAYS[day - 1]).has(v) ? v : defaultView(DAYS[day - 1])));
       }
       setSheet(null);
       scrollMemo.current.map = 0;
@@ -242,7 +251,7 @@ export default function Home() {
     if (n !== day) {
       setDir(n > day ? 1 : -1);
       setDay(n);
-      setView(defaultView(n));
+      setView(defaultView(DAYS[n - 1]));
       setSelected(null);
     }
     scrollMemo.current.trip = 0;
@@ -344,7 +353,7 @@ export default function Home() {
             )}
             {tab === "stay" && (
               <div className="mx-auto max-w-xl">
-                <StayView onFerry={() => openTool({ kind: "ferry" })} />
+                <StayView onFerry={() => openTool({ kind: "ferry" })} onPrivate={() => openEditor({ kind: "private" })} />
               </div>
             )}
           </motion.div>
@@ -388,6 +397,7 @@ export default function Home() {
         ferryMinute={today === FERRY_DATE ? nowMin : null}
         exploreArea={d.exploreArea}
       />
+      <PlannerHost />
     </div>
   );
 }

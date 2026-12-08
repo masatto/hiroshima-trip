@@ -19,6 +19,9 @@ import type { DayWeather } from "@/lib/weather";
 import { FERRY_DATE } from "@/data/ferry";
 import { CHAPTERS, ITEM_NOTES, SOLEMN_ITEMS } from "@/data/romance";
 import { motion, useReducedMotion } from "motion/react";
+import { openEditor } from "@/components/planner/bus";
+import { IconDots, IconLock, IconPencil } from "@/components/planner/ui";
+import { usePlannerText } from "@/i18n/planner";
 
 type Props = {
   day: TripDay;
@@ -136,6 +139,7 @@ export default function TripView({
 
       {/* 時間帯ごとの予定 */}
       <div className="mt-2 px-4 sm:px-0">
+        <ManageButton date={day.date} />
         {day.periods.map((p) => {
           const isNow = isToday && nowPeriod === p.id;
           return (
@@ -218,7 +222,10 @@ function Item({
       {t.status[item.status]}
     </span>
   );
-  const metaLine = showStatus || !!item.time;
+  const p = usePlannerText();
+  const done = item.state === "completed";
+  const cancelled = item.state === "cancelled";
+  const metaLine = showStatus || !!item.time || done || cancelled || item.locked;
 
   const body = (
     <>
@@ -239,15 +246,29 @@ function Item({
           <span className="flex items-center gap-2">
             {status}
             {item.time && (
-              <span className="font-latin text-[15px] font-semibold tracking-[-0.01em] text-ink-1" data-testid="item-time">
+              <span className={`font-latin text-[15px] font-semibold tracking-[-0.01em] ${cancelled ? "text-ink-3 line-through" : "text-ink-1"}`} data-testid="item-time">
                 {tx(item.time)}
+              </span>
+            )}
+            {item.locked && !cancelled && (
+              <span className="text-ink-3" title={p.locked} aria-label={p.locked} data-testid="item-locked">
+                <IconLock className="h-3 w-3" />
+              </span>
+            )}
+            {(done || cancelled) && (
+              <span
+                className={`inline-flex h-[20px] items-center rounded-full px-1.5 text-[12px] font-semibold ${done ? "bg-sea-2/15 text-sea-2" : "bg-vermilion/10 text-vermilion"}`}
+                data-testid="item-state"
+                data-state={item.state}
+              >
+                {done ? p.completedBadge : p.cancelledBadge}
               </span>
             )}
           </span>
         ) : (
           status
         )}
-        <span className={`${metaLine ? "mt-1" : ""} block text-[16.5px] font-semibold leading-snug tracking-[-0.01em]`}>
+        <span className={`${metaLine ? "mt-1" : ""} block text-[16.5px] font-semibold leading-snug tracking-[-0.01em] ${cancelled ? "text-ink-3 line-through" : done ? "text-ink-2" : ""}`}>
           {tx(item.title)}
         </span>
         {item.note && (
@@ -273,7 +294,7 @@ function Item({
   );
 
   return (
-    <li className="border-b border-hair last:border-b-0">
+    <li className={`flex items-start border-b border-hair last:border-b-0 ${cancelled ? "opacity-70" : ""}`} data-state={item.state}>
       {target ? (
         <button
           type="button"
@@ -282,18 +303,48 @@ function Item({
               ? onTool({ kind: "ferry", dir: item.tool === "ferry-to-island" ? "toIsland" : "toMainland" })
               : onOpen(target)
           }
-          className="press flex w-full items-start gap-3 text-left"
+          className="press flex min-w-0 flex-1 items-start gap-3 text-left"
           aria-haspopup="dialog"
           data-item={item.id}
         >
           {body}
         </button>
       ) : (
-        <div className="flex items-start gap-3" data-item={item.id}>
+        <div className="flex min-w-0 flex-1 items-start gap-3" data-item={item.id}>
           {body}
         </div>
       )}
+      {/* クイック編集（完了・時刻・中止など） */}
+      <button
+        type="button"
+        onClick={() => openEditor({ kind: "quick", itemId: item.id })}
+        className="press -mr-2 mt-1.5 flex h-11 w-10 flex-none items-center justify-center rounded-full text-ink-3"
+        aria-label={p.itemMenu(tx(item.title))}
+        aria-haspopup="dialog"
+        data-testid="item-menu"
+      >
+        <IconDots />
+      </button>
     </li>
+  );
+}
+
+/** 予定の管理（編集画面）への入口。通常の画面の雰囲気を崩さないよう控えめに */
+function ManageButton({ date }: { date: string }) {
+  const p = usePlannerText();
+  return (
+    <div className="flex justify-end">
+      <button
+        type="button"
+        onClick={() => openEditor({ kind: "planner", date })}
+        className="press -mr-1.5 flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-ink-2"
+        aria-haspopup="dialog"
+        data-testid="manage-plan"
+      >
+        <IconPencil className="h-3.5 w-3.5" />
+        {p.managePlan}
+      </button>
+    </div>
   );
 }
 

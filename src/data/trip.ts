@@ -1,26 +1,60 @@
 import type { L10n } from "./types";
+import type { Category, ItemState, PeriodId, PrivateRef } from "@/lib/plan/types";
+
+export type { PeriodId } from "@/lib/plan/types";
 
 /**
- * 旅行の基本情報と3日間のストーリー。
+ * 旅行の基本情報と、3日間の**初期計画のひな形**。
+ *
+ * 画面はこのひな形を直接使わない。端末の保存データ（なければこのひな形から作った初期計画）を
+ * ストア（src/lib/plan/store.ts）が持ち、日程・地図・LIVE・ホームはそこから作った TripDay を使う。
+ *
  * - status: fixed（確定）/ plan（予定）/ free（その日の気分で）
- * - 時刻は確定しているものだけ書く（新幹線は予約済みの時刻のみ。ほかの時刻は固定しない）
+ * - 時刻は確定しているものだけ書く（start / end。"HH:MM"）
+ * - ホテル名・住所・座標・新幹線の発着時刻は公開しない（端末内の非公開情報 src/lib/plan/private.ts）
  */
 
 export type ItemStatus = "fixed" | "plan" | "free";
-export type PeriodId = "morning" | "noon" | "afternoon" | "evening" | "night";
 
-export type TripItem = {
+/** ひな形の予定 */
+export type TemplateItem = {
   id: string;
   status: ItemStatus;
   title: L10n;
   note?: L10n;
-  time?: L10n;
+  start?: string;
+  end?: string;
   /** 写真・詳細表示に使う候補ID */
   spotId?: string;
   /** 地図の地点ID */
   placeId?: string;
   /** 押したときに開く道具（フェリー時刻など） */
   tool?: "ferry-to-island" | "ferry-to-mainland";
+  category?: Category;
+  /** 確定予定は初期状態でロック（省略時は status が fixed なら true） */
+  locked?: boolean;
+  privateRef?: PrivateRef;
+};
+
+/** 画面に渡す予定（保存データから作る） */
+export type TripItem = {
+  id: string;
+  status: ItemStatus;
+  title: L10n;
+  note?: L10n;
+  /** 表示用の時刻（start / end と非公開情報から作る） */
+  time?: L10n;
+  start?: string;
+  end?: string;
+  spotId?: string;
+  placeId?: string;
+  tool?: "ferry-to-island" | "ferry-to-mainland";
+  state: ItemState;
+  locked: boolean;
+  category: Category;
+  privateRef?: PrivateRef;
+  /** 利用者が追加・変更した予定（初期計画と違う） */
+  edited?: boolean;
 };
 
 export type TripPeriod = {
@@ -30,7 +64,7 @@ export type TripPeriod = {
 
 export type RouteSegment = { from: string; to: string; mode: "walk" | "tram" | "train" | "ferry" };
 
-export type TripDay = {
+export type DayMeta = {
   index: number;
   date: string;
   weekday: L10n;
@@ -42,64 +76,28 @@ export type TripDay = {
   area: "city" | "miyajima";
   /** 周辺検索の初期エリア（explore.ts） */
   exploreArea: string;
+};
+
+export type TripDay = DayMeta & {
   periods: TripPeriod[];
+  /** 訪問順の線（日程の順序から作る） */
   route: RouteSegment[];
 };
 
-export const HOTEL = {
-  name: { ja: "クインテッサホテル広島銀山町", ko: "퀸테사 호텔 히로시마 가나야마초" },
-  officialName: "クインテッサホテル広島銀山町",
-  address: { ja: "〒730-0022 広島県広島市中区銀山町10-17", ko: "〒730-0022 히로시마현 히로시마시 나카구 가나야마초 10-17" },
-  addressJa: "〒730-0022 広島県広島市中区銀山町10-17",
-  access: {
-    ja: "路面電車「銀山町」電停から徒歩約3分／広島駅から車で約5分",
-    ko: "노면전차 '가나야마초' 정류장에서 도보 약 3분 / 히로시마역에서 차로 약 5분",
-  },
-  checkIn: { ja: "15:00〜27:00（翌3:00）", ko: "15:00~27:00 (다음 날 3:00)" },
-  checkOut: { ja: "11:00", ko: "11:00" },
-  nights: { ja: "12/28（月）〜12/30（水） 2泊", ko: "12/28(월)~12/30(수) 2박" },
-  timeNote: {
-    ja: "時間は宿泊プランによって異なる場合あり（楽天トラベル掲載情報）",
-    ko: "시간은 숙박 플랜에 따라 다를 수 있어요 (라쿠텐 트래블 게재 정보)",
-  },
-  luggageNote: {
-    ja: "チェックイン前の荷物預かり：要確認",
-    ko: "체크인 전 짐 보관: 확인 필요",
-  },
-  bookingUrl: "https://travel.rakuten.co.jp/HOTEL/196226/196226.html",
-  mapQuery: "クインテッサホテル広島銀山町",
-};
+type TemplateDay = DayMeta & { periods: { id: PeriodId; items: TemplateItem[] }[] };
 
-/**
- * 新幹線（往復とも予約済み・確定）。予約番号などの個人情報は書かない。
- * 日程の項目と「宿・交通」の両方でここを参照する。
- */
-export const SHINKANSEN = {
-  go: {
-    date: "2026-12-28",
-    from: { ja: "新大阪", ko: "신오사카" },
-    to: { ja: "広島", ko: "히로시마" },
-    dep: "09:29",
-    arr: "10:55",
-  },
-  back: {
-    date: "2026-12-30",
-    from: { ja: "広島", ko: "히로시마" },
-    to: { ja: "新大阪", ko: "신오사카" },
-    dep: "18:29",
-    arr: "19:56",
-  },
+/** 新幹線の区間（時刻は非公開情報） */
+export const TRAIN_ROUTES = {
+  go: { date: "2026-12-28", from: { ja: "新大阪", ko: "신오사카" }, to: { ja: "広島", ko: "히로시마" } },
+  back: { date: "2026-12-30", from: { ja: "広島", ko: "히로시마" }, to: { ja: "新大阪", ko: "신오사카" } },
 };
-export type Train = (typeof SHINKANSEN)["go"];
-/** "09:29 → 10:55" */
-export const trainTime = (tr: Train): L10n => ({ ja: `${tr.dep} → ${tr.arr}`, ko: `${tr.dep} → ${tr.arr}` });
 /** "新大阪発 → 広島着" */
-export const trainRoute = (tr: Train): L10n => ({
+export const trainRoute = (tr: (typeof TRAIN_ROUTES)["go"]): L10n => ({
   ja: `${tr.from.ja}発 → ${tr.to.ja}着`,
   ko: `${tr.from.ko} 출발 → ${tr.to.ko} 도착`,
 });
 
-export const DAYS: TripDay[] = [
+export const TEMPLATE_DAYS: TemplateDay[] = [
   {
     index: 0,
     date: "2026-12-28",
@@ -107,7 +105,7 @@ export const DAYS: TripDay[] = [
     title: { ja: "広島市内・平和記念公園", ko: "히로시마 시내·평화기념공원" },
     cover: "hiroshima-river",
     area: "city",
-    exploreArea: "hotel",
+    exploreArea: "hacchobori",
     periods: [
       {
         id: "morning",
@@ -116,9 +114,10 @@ export const DAYS: TripDay[] = [
             id: "d1-shinkansen",
             status: "fixed",
             title: { ja: "新幹線で広島へ", ko: "신칸센으로 히로시마로" },
-            time: trainTime(SHINKANSEN.go),
-            note: trainRoute(SHINKANSEN.go),
+            note: trainRoute(TRAIN_ROUTES.go),
             placeId: "station",
+            category: "transit",
+            privateRef: "train-go",
           },
         ],
       },
@@ -185,8 +184,9 @@ export const DAYS: TripDay[] = [
             id: "d1-checkin",
             status: "fixed",
             title: { ja: "ホテルにチェックイン", ko: "호텔 체크인" },
-            time: { ja: "15:00〜", ko: "15:00~" },
+            start: "15:00",
             placeId: "hotel",
+            category: "stay",
           },
           {
             id: "d1-rest",
@@ -207,13 +207,6 @@ export const DAYS: TripDay[] = [
           },
         ],
       },
-    ],
-    route: [
-      { from: "station", to: "hotel", mode: "tram" },
-      { from: "hotel", to: "dome", mode: "tram" },
-      { from: "dome", to: "peace-park", mode: "walk" },
-      { from: "peace-park", to: "museum", mode: "walk" },
-      { from: "museum", to: "hotel", mode: "tram" },
     ],
   },
   {
@@ -332,24 +325,12 @@ export const DAYS: TripDay[] = [
             id: "d2-dreamination",
             status: "plan",
             title: { ja: "ひろしまドリミネーション", ko: "히로시마 드리미네이션" },
-            time: { ja: "17:30〜22:30 点灯", ko: "17:30~22:30 점등" },
+            note: { ja: "点灯 17:30〜22:30", ko: "점등 17:30~22:30" },
             spotId: "dreamination",
             placeId: "dreamination",
           },
         ],
       },
-    ],
-    route: [
-      { from: "hotel", to: "station", mode: "tram" },
-      { from: "miyajimaguchi", to: "miyajima-pier", mode: "ferry" },
-      { from: "miyajima-pier", to: "deer", mode: "walk" },
-      { from: "deer", to: "itsukushima", mode: "walk" },
-      { from: "itsukushima", to: "machiya", mode: "walk" },
-      { from: "machiya", to: "omotesando", mode: "walk" },
-      { from: "omotesando", to: "miyajima-pier", mode: "walk" },
-      { from: "hotel", to: "nagarekawa", mode: "walk" },
-      { from: "nagarekawa", to: "dreamination", mode: "walk" },
-      { from: "dreamination", to: "hotel", mode: "walk" },
     ],
   },
   {
@@ -368,8 +349,9 @@ export const DAYS: TripDay[] = [
             id: "d3-checkout",
             status: "fixed",
             title: { ja: "ホテルをチェックアウト", ko: "호텔 체크아웃" },
-            time: { ja: "〜11:00", ko: "~11:00" },
+            end: "11:00",
             placeId: "hotel",
+            category: "stay",
           },
           {
             id: "d3-castle",
@@ -439,17 +421,13 @@ export const DAYS: TripDay[] = [
             id: "d3-shinkansen",
             status: "fixed",
             title: { ja: "新幹線で新大阪へ", ko: "신칸센으로 신오사카로" },
-            time: trainTime(SHINKANSEN.back),
-            note: trainRoute(SHINKANSEN.back),
+            note: trainRoute(TRAIN_ROUTES.back),
             placeId: "station",
+            category: "transit",
+            privateRef: "train-back",
           },
         ],
       },
-    ],
-    route: [
-      { from: "hotel", to: "castle", mode: "tram" },
-      { from: "castle", to: "hondori", mode: "walk" },
-      { from: "hondori", to: "station", mode: "tram" },
     ],
   },
 ];
@@ -499,21 +477,3 @@ export const directionsUrl = (destination: string, mode: "transit" | "walking" =
 
 export const mapsSearchUrl = (q: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-
-/** スポットが何日目のどの時間帯の予定に入っているか（スケジュール・ガイド・詳細で共通に使う） */
-export function scheduleRefs(spotId: string) {
-  const refs: { day: number; period: PeriodId; status: ItemStatus }[] = [];
-  for (const d of DAYS)
-    for (const p of d.periods)
-      for (const it of p.items)
-        if (it.spotId === spotId && !refs.some((r) => r.day === d.index + 1)) refs.push({ day: d.index + 1, period: p.id, status: it.status });
-  return refs;
-}
-
-/** その日の訪問順の地点（連続する同じ地点はまとめる）。地図の番号とスケジュールの番号を一致させる */
-export function dayStops(day: TripDay): string[] {
-  const out: string[] = [];
-  for (const p of day.periods)
-    for (const it of p.items) if (it.placeId && out[out.length - 1] !== it.placeId) out.push(it.placeId);
-  return out;
-}
